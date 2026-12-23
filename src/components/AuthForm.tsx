@@ -1,0 +1,186 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { authClient } from "@/lib/auth-client";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import styles from "./AuthForm.module.css";
+
+interface AuthFormProps {
+  mode: "login" | "signup";
+  locale: Locale;
+  dict: Dictionary;
+  redirectTo?: string;
+  dbConfigured: boolean;
+}
+
+export function AuthForm({
+  mode,
+  locale,
+  dict,
+  redirectTo,
+  dbConfigured,
+}: AuthFormProps) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const isSignup = mode === "signup";
+  const nextPath =
+    redirectTo && redirectTo.startsWith("/") ? redirectTo : `/${locale}/account`;
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!dbConfigured) {
+      setError(dict.errors.dbMissing);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (isSignup) {
+        const res = await authClient.signUp.email({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        });
+        if (res.error) {
+          setError(res.error.message || dict.errors.generic);
+          setLoading(false);
+          return;
+        }
+      } else {
+        const res = await authClient.signIn.email({
+          email: email.trim(),
+          password,
+        });
+        if (res.error) {
+          setError(res.error.message || dict.errors.generic);
+          setLoading(false);
+          return;
+        }
+      }
+
+      router.push(nextPath);
+      router.refresh();
+    } catch {
+      setError(dict.errors.generic);
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className={styles.wrapper}>
+      <div className={styles.header}>
+        <h1 className={styles.title}>
+          {isSignup ? dict.auth.signupTitle : dict.auth.loginTitle}
+        </h1>
+        <p className={styles.subtitle}>
+          {isSignup ? dict.auth.signupSub : dict.auth.loginSub}
+        </p>
+      </div>
+
+      {!dbConfigured && (
+        <div className="alert alert-warning" style={{ marginBottom: "var(--space-4)" }}>
+          <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+          <span>{dict.errors.dbMissing}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="alert alert-error" role="alert" style={{ marginBottom: "var(--space-4)" }}>
+          <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className={styles.form}>
+        {isSignup && (
+          <div className="field">
+            <label htmlFor="name" className="label">
+              {dict.auth.nameLabel}
+            </label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              minLength={2}
+              autoComplete="name"
+              className="input"
+              placeholder={dict.auth.namePlaceholder}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+        )}
+
+        <div className="field">
+          <label htmlFor="email" className="label">
+            {dict.auth.emailLabel}
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            className="input"
+            placeholder={dict.auth.emailPlaceholder}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="password" className="label">
+            {dict.auth.passwordLabel}
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            minLength={isSignup ? 8 : 1}
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            className="input"
+            placeholder={dict.auth.passwordPlaceholder}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="btn btn-primary btn-lg"
+          disabled={loading}
+          style={{ marginTop: "var(--space-2)", width: "100%" }}
+        >
+          {loading
+            ? dict.auth.loading
+            : isSignup
+            ? dict.auth.signupBtn
+            : dict.auth.loginBtn}
+        </button>
+      </form>
+
+      <div className={styles.footer}>
+        {isSignup ? dict.auth.hasAccount : dict.auth.noAccount}
+        <Link
+          href={`/${locale}/${isSignup ? "login" : "signup"}${redirectTo ? `?next=${encodeURIComponent(redirectTo)}` : ""}`}
+          className={styles.link}
+        >
+          {isSignup ? dict.nav.login : dict.nav.signup}
+        </Link>
+      </div>
+    </div>
+  );
+}

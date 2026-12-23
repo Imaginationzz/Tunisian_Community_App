@@ -1,0 +1,215 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  background: radial-gradient(
+      circle at 12% 18%,
+      rgba(16, 80, 127, 0.12),
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 88% 22%,
+      rgba(196, 81, 53, 0.12),
+      transparent 40%
+    ),
+    linear-gradient(180deg, #fffdf9 0%, var(--color-bg) 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  margin-bottom: var(--space-4);
+}
+
+.heroTitle {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.heroSubtitle {
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  max-width: 56ch;
+  line-height: 1.65;
+}
+
+.heroCtas {
+  margin-top: var(--space-6);
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.statsRow {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.statItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.heroCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heroCardItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.heroCardItem:hover {
+  border-color: var(--color-primary-border);
+  transform: translateY(-1px);
+}
+
+.iconBox {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.iconBlue {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.iconCoral {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.iconGreen {
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.guideCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.guideCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary-border);
+}
+
+.guideTitle {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.guideDesc {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.altSection {
+  background-color: var(--color-surface-alt);
+  border-block: 1px solid var(--color-border);
+}
+
+.ctaBanner {
+  margin-top: var(--space-10);
+  padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.25rem);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--color-primary) 0%, #17669b 100%);
+  color: #ffffff;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.ctaBannerTitle {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+}
+
+.ctaBannerSub {
+  margin-top: var(--space-3);
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 52ch;
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .heroCard {
+    padding: var(--space-4);
+  }
+
+  .heroSubtitle {
+    font-size: var(--text-base);
+  }
+
+  .statsRow {
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 520px) {
+  .heroCtas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heroCtas > a {
+    width: 100%;
+  }
+}

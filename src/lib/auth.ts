@@ -1,0 +1,41 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { getDb, isDatabaseConfigured } from "@/db";
+import * as schema from "@/db/schema";
+
+let authInstance: ReturnType<typeof createAuth> | null = null;
+
+function createAuth() {
+  return betterAuth({
+    database: drizzleAdapter(getDb(), {
+      provider: "pg",
+      schema: {
+        user: schema.user,
+        session: schema.session,
+        account: schema.account,
+        verification: schema.verification,
+      },
+    }),
+    secret: process.env.BETTER_AUTH_SECRET,
+    baseURL:
+      process.env.BETTER_AUTH_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: false,
+      minPasswordLength: 8,
+    },
+    plugins: [nextCookies()],
+  });
+}
+
+export function getAuth() {
+  if (!isDatabaseConfigured()) {
+    return null;
+  }
+  if (!authInstance) {
+    authInstance = createAuth();
+  }
+  return authInstance;
+}

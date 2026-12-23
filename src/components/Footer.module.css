@@ -1,0 +1,72 @@
+.footer {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  background-color: #162a3a;
+  color: #e6eef4;
+  padding-block: var(--space-10) var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .footer {
+    padding-bottom: var(--space-10);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+}
+
+.brandTitle {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.note {
+  margin-top: var(--space-3);
+  color: #b7c8d6;
+  font-size: var(--text-sm);
+  max-width: 38ch;
+  line-height: 1.65;
+}
+
+.colTitle {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: var(--space-3);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: #c7d5e2;
+}
+
+.links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.bottom {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: #a3b7c8;
+}

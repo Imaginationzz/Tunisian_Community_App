@@ -9,8 +9,8 @@ export function Controls({ id, name, options, ar, description }: {
   id: string; name: string; options: Action[]; ar: boolean; description?: string;
 }) {
   const labels = ar
-    ? { suspend: "تعليق الحساب", reactivate: "إعادة التفعيل", hide: "إخفاء", restore: "إظهار", feature: "تمييز", unfeature: "إلغاء التمييز", edit: "تعديل", remove: "حذف نهائي" }
-    : { suspend: "Suspend", reactivate: "Reactivate", hide: "Hide", restore: "Restore", feature: "Feature", unfeature: "Unfeature", edit: "Edit", remove: "Delete permanently" };
+    ? { resolve: "تمت المعالجة", dismiss: "رفض البلاغ", suspend: "تعليق الحساب", reactivate: "إعادة التفعيل", hide: "إخفاء", restore: "إظهار", feature: "تمييز", unfeature: "إلغاء التمييز", edit: "تعديل", remove: "حذف نهائي" }
+    : { resolve: "Resolve", dismiss: "Dismiss", suspend: "Suspend", reactivate: "Reactivate", hide: "Hide", restore: "Restore", feature: "Feature", unfeature: "Unfeature", edit: "Edit", remove: "Delete permanently" };
   const dialog = useRef<HTMLDialogElement>(null);
   const [action, setAction] = useState<Action>(options[0]);
   const [pending, setPending] = useState(false);

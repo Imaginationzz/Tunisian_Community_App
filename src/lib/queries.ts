@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb, isDatabaseConfigured } from "@/db";
-import { events, listings, user } from "@/db/schema";
+import { events, listings, user, favorites } from "@/db/schema";
 import {
   SEED_EVENTS,
   SEED_LISTINGS,
@@ -320,4 +320,14 @@ export async function getUserPosts(userId: string): Promise<{
     listings: listingRows.map(mapListingRow),
     events: eventRows.map(mapEventRow),
   };
+}
+
+export async function getFavorites(userId: string) {
+  const rows = await getDb().select({ item: listings, authorName: user.name })
+    .from(favorites)
+    .innerJoin(listings, eq(listings.id, favorites.listingId))
+    .innerJoin(user, eq(user.id, listings.userId))
+    .where(and(eq(favorites.userId, userId), eq(listings.hidden, false)))
+    .orderBy(desc(favorites.createdAt));
+  return rows.map(({ item, authorName }) => mapListingRow({ ...item, authorName }));
 }

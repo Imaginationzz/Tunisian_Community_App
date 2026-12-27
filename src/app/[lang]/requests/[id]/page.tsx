@@ -28,6 +28,7 @@ export default async function RequestDetailPage({
       item={item}
       locale={locale}
       dict={dict}
+      viewer={session?.user.id}
       isOwner={Boolean(session?.user && session.user.id === item.userId)}
     />
   );

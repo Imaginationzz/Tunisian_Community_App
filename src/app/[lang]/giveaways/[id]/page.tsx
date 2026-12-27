@@ -28,6 +28,7 @@ export default async function GiveawayDetailPage({
       item={item}
       locale={locale}
       dict={dict}
+      viewer={session?.user.id}
       isOwner={Boolean(session?.user && session.user.id === item.userId)}
     />
   );

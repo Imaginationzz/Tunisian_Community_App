@@ -7,7 +7,12 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { isDatabaseConfigured } from "@/db";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getUserPosts } from "@/lib/queries";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { user } from "@/db/schema";
+import { ListingTools, Profile } from "@/components/MemberTools";
+import styles from "@/components/MemberTools.module.css";
+import { getFavorites, getUserPosts } from "@/lib/queries";
 import { getServerSession } from "@/lib/session";
 
 export default async function AccountPage({
@@ -58,7 +63,11 @@ export default async function AccountPage({
     );
   }
 
-  const posts = await getUserPosts(session.user.id);
+  const [posts, saved, [profile]] = await Promise.all([
+    getUserPosts(session.user.id),
+    getFavorites(session.user.id),
+    getDb().select({ name: user.name, avatar: user.avatar, bio: user.bio }).from(user).where(eq(user.id, session.user.id)),
+  ]);
   const myGiveaways = posts.listings.filter((l) => l.type === "giveaway");
   const myRequests = posts.listings.filter((l) => l.type === "request");
 
@@ -78,13 +87,14 @@ export default async function AccountPage({
           marginBottom: "var(--space-8)",
         }}
       >
-        <div>
+        <div style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>
           <h1 style={{ fontSize: "var(--text-2xl)", fontWeight: 800 }}>
-            {session.user.name}
+            {profile.name}
           </h1>
           <p style={{ color: "var(--color-text-muted)", fontSize: "var(--text-sm)" }}>
             {session.user.email}
           </p>
+          <Profile {...profile} locale={locale}/>
         </div>
 
         <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
@@ -104,6 +114,18 @@ export default async function AccountPage({
           <SignOutButton label={dict.nav.logout} redirectTo={`/${locale}`} />
         </div>
       </div>
+
+      <section style={{ marginBottom: "var(--space-10)" }}>
+        <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>
+          {locale === "ar" ? "المفضلة" : "Favorites"} ({saved.length})
+        </h2>
+        {saved.length ? <div className="grid-3">
+          {saved.map(item => <div key={item.id} className={styles.saved}>
+            <ListingCard item={item} locale={locale}/>
+            <ListingTools locale={locale} id={item.id} saved compact/>
+          </div>)}
+        </div> : <p>{locale === "ar" ? "احفظ إعلاناً من صفحة التفاصيل ليظهر هنا." : "Save a listing from its details page to see it here."}</p>}
+      </section>
 
       <section style={{ marginBottom: "var(--space-10)" }}>
         <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>

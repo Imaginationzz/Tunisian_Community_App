@@ -1,5 +1,7 @@
 import {
   pgTable,
+  primaryKey,
+  unique,
   text,
   timestamp,
   boolean,
@@ -17,6 +19,8 @@ export const user = pgTable("user", {
   suspended: boolean("suspended").notNull().default(false),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  avatar: text("avatar"),
+  bio: text("bio").notNull().default(""),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -123,3 +127,22 @@ export const moderationLog = pgTable("moderation_log", {
   action: text("action").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const favorites = pgTable("favorites", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  listingId: text("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, table => [primaryKey({ columns: [table.userId, table.listingId] })]);
+
+export const reports = pgTable("listing_reports", {
+  id: text("id").primaryKey(),
+  reporterId: text("reporter_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  listingId: text("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  details: text("details").notNull().default(""),
+  status: text("status").notNull().default("open"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, table => [
+  unique().on(table.reporterId, table.listingId),
+  index("listing_reports_status_idx").on(table.status, table.createdAt),
+]);

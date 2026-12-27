@@ -1,9 +1,10 @@
 import { and, desc, eq, gte, ilike, or } from "drizzle-orm";
-import { Users, Gift, HandHeart, CalendarDays, CheckCircle, UserPlus, LayoutDashboard, ShieldCheck, ListFilter, EyeOff, Star, Search } from "lucide-react";
+import { reasons } from "@/lib/community";
+import { Flag, Users, Gift, HandHeart, CalendarDays, CheckCircle, UserPlus, LayoutDashboard, ShieldCheck, ListFilter, EyeOff, Star, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db";
-import { events, listings, user } from "@/db/schema";
+import { events, listings, reports, user } from "@/db/schema";
 import { getServerSession } from "@/lib/session";
 import { roleFor } from "@/lib/roles";
 import { getStatusLabel, type ListingType } from "@/lib/constants";
@@ -31,10 +32,12 @@ export default async function AdminPage({ params, searchParams }: {
     ["overview", t("Overview", "نظرة عامة"), LayoutDashboard],
     ["members", t("Members", "الأعضاء"), Users],
     ["listings", t("Listings", "الإعلانات"), ListFilter],
+    ["reports", t("Reports", "البلاغات"), Flag],
   ] as const;
   const query = await searchParams;
   const [tab, heading] = tabs.find(([key]) => key === query.tab) ?? tabs[0];
   const members = tab === "members";
+  const reviewing = tab === "reports";
   const overview = tab === "overview";
   const q = !overview && typeof query.q === "string" ? query.q.trim().slice(0, 120) : "";
   const page = overview ? 1 : Math.max(1, Math.min(100000, Math.floor(Number(query.page) || 1)));
@@ -59,7 +62,12 @@ export default async function AdminPage({ params, searchParams }: {
     ["hidden", t("Hidden", "مخفي"), eq(listings.hidden, true)],
     ["featured", t("Featured", "مميز"), eq(listings.featured, true)],
   ] as const;
-  const filters = members ? memberFilters : listingFilters;
+  const reportFilters = [
+    ["open", t("Pending", "قيد المراجعة"), eq(reports.status, "open")],
+    ["resolved", t("Resolved", "تمت المعالجة"), eq(reports.status, "resolved")],
+    ["dismissed", t("Dismissed", "مرفوضة"), eq(reports.status, "dismissed")],
+  ] as const;
+  const filters = reviewing ? reportFilters : members ? memberFilters : listingFilters;
   const selected = overview ? undefined : filters.find(([key]) => key === query.filter);
   const pattern = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
   const memberWhere = and(selected?.[2], q ? or(ilike(user.name, pattern), ilike(user.email, pattern)) : undefined);
@@ -71,7 +79,15 @@ export default async function AdminPage({ params, searchParams }: {
     posts: db.$count(listings, eq(listings.userId, user.id)),
   }).from(user).where(memberWhere).orderBy(desc(user.createdAt), user.id)
     .limit(size + 1).offset((page - 1) * size) : [];
-  const posts = members ? [] : await db.select({
+  const queue = reviewing ? await db.select({
+    id: reports.id, listingId: listings.id, title: listings.title, type: listings.type,
+    hidden: listings.hidden, reason: reports.reason, details: reports.details,
+    status: reports.status, date: reports.createdAt, author: user.name,
+  }).from(reports).innerJoin(listings, eq(listings.id, reports.listingId))
+    .innerJoin(user, eq(user.id, listings.userId)).where(listingWhere)
+    .orderBy(desc(eq(reports.status, "open")), desc(reports.createdAt), reports.id)
+    .limit(size + 1).offset((page - 1) * size) : [];
+  const posts = members || reviewing ? [] : await db.select({
     id: listings.id, name: user.name, title: listings.title, description: listings.description,
     type: listings.type, status: listings.status, hidden: listings.hidden, featured: listings.featured,
     date: listings.createdAt,
@@ -91,14 +107,15 @@ export default async function AdminPage({ params, searchParams }: {
   ] as const;
   const owner = tab === "listings" && typeof query.owner === "string" ? query.owner : "";
   const paginate = (n: number) => url(tab, selected?.[0], q, n) + (owner ? "&owner=" + encodeURIComponent(owner) : "");
-  const rows = members ? people : posts;
+  const rows = reviewing ? queue : members ? people : posts;
+  const pending = await db.$count(reports, eq(reports.status, "open"));
 
   return (
     <div className={`container page-section ${styles.shell}`}>
       <aside className={styles.side}>
         <strong><ShieldCheck size={21} />{t("Admin dashboard", "لوحة الإدارة")}</strong>
         <nav aria-label={t("Admin", "الإدارة")}>
-          {tabs.map(([key, label, Icon]) => <Link key={key} href={url(key)} aria-current={key === tab ? "page" : undefined}><Icon size={19}/>{label}</Link>)}
+          {tabs.map(([key, label, Icon]) => <Link key={key} href={url(key)} aria-current={key === tab ? "page" : undefined}><Icon size={19}/>{label}{key === "reports" && pending > 0 && <b>({pending})</b>}</Link>)}
         </nav>
         <Link href={`/${lang}/account`}>{t("My account", "حسابي")}</Link>
       </aside>
@@ -126,6 +143,22 @@ export default async function AdminPage({ params, searchParams }: {
             </form>}
           {owner && <p>{t("Showing one member’s listings", "إعلانات عضو واحد")}</p>}
           {!rows.length && <p>{t("No results found.", "لا توجد نتائج.")}</p>}
+          {queue.slice(0, size).map(report => (
+            <article key={report.id} className={styles.row}>
+              <div>
+                <small>{reportFilters.find(([key]) => key === report.status)?.[1]} · {date.format(report.date)}</small>
+                <h3>{reasons[report.reason as keyof typeof reasons]?.[lang] ?? report.reason}</h3>
+                {report.details && <p dir="auto">{report.details}</p>}
+                <small>{report.author} · </small>
+                {report.hidden ? <span>{report.title} · {t("Hidden", "مخفي")}</span> :
+                  <Link href={`/${lang}/${report.type === "request" ? "requests" : "giveaways"}/${report.listingId}`}>{report.title}</Link>}
+              </div>
+              {report.status === "open" && <div className={styles.controls}>
+                {!report.hidden && <Controls ar={ar} id={report.listingId} name={report.title} options={["hide"]}/>}
+                <Controls ar={ar} id={report.id} name={report.title} options={["resolve", "dismiss"]}/>
+              </div>}
+            </article>
+          ))}
           {people.slice(0, size).map(person => {
             const admin = roleFor(person.id) === "admin";
             return <article className={styles.row} key={person.id}>

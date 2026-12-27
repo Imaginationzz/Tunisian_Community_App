@@ -1,3 +1,4 @@
+import { ListingMemberPanel } from "./ListingMemberPanel";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ interface ListingDetailViewProps {
   item: PublicListing;
   locale: Locale;
   dict: Dictionary;
+  viewer?: string;
   isOwner: boolean;
 }
 
@@ -36,6 +38,7 @@ export function ListingDetailView({
   item,
   locale,
   dict,
+  viewer,
   isOwner,
 }: ListingDetailViewProps) {
   const isRequest = item.type === "request";
@@ -134,6 +137,7 @@ export function ListingDetailView({
             </div>
           </div>
 
+          <ListingMemberPanel id={item.id} viewer={viewer} owner={item.userId} locale={locale}/>
           <div className={styles.contactBox}>
             <div style={{ fontWeight: 700, fontSize: "var(--text-sm)" }}>
               {dict.board.contactTitle}

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { roleFor } from "./roles";
 import { createListingSchema } from "./validation";
 
-export const actions = ["suspend", "reactivate", "hide", "restore", "feature", "unfeature", "edit", "remove"] as const;
+export const actions = ["suspend", "reactivate", "hide", "restore", "feature", "unfeature", "edit", "remove", "resolve", "dismiss"] as const;
 export type Action = typeof actions[number];
 
 const target = z.string().trim().min(1).max(255);
@@ -27,6 +27,11 @@ export function moderationStatement(actor: string | undefined, data: FormData) {
         WHERE id = ${id} AND suspended <> ${suspend}`;
       break;
     }
+    case "resolve":
+    case "dismiss":
+      change = sql`UPDATE public.listing_reports SET status = ${action === "resolve" ? "resolved" : "dismissed"}
+        WHERE id = ${id} AND status = 'open'`;
+      break;
     case "hide":
       change = sql`UPDATE public.listings SET hidden = true, featured = false, updated_at = now()
         WHERE id = ${id} AND NOT hidden`;

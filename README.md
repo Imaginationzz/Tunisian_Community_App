@@ -93,3 +93,20 @@ database, follow it with admin-migration.sql.
   in public.moderation_log. Admin accounts cannot be suspended.
 
 Run tests with `node --import tsx --test src/lib/roles.test.ts src/lib/moderation.test.ts`.
+
+## Profiles, favorites and reports
+
+For existing databases, run community-migration.sql after admin-migration.sql
+on each branch before deploying. New databases created with the current
+Drizzle schema already have these fields and tables.
+
+Members can edit their display name, optional bio and public photo in My Account.
+The server converts photos up to 4 MB and 25 megapixels to 160px WebP thumbnails.
+Only the thumbnail is stored in the database.
+
+Use a giveaway or request detail page to save it or report it. Favorites are
+private. Hidden posts disappear from favorites until restored. Each member can
+report another member's listing once. Admins can hide the listing separately
+from resolving or dismissing the report in the Reports tab. Permanent listing
+deletion also removes linked favorites and reports. Moderation actions remain
+in the audit log.

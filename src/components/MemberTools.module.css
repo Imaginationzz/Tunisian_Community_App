@@ -1,0 +1,13 @@
+.tools, .tools form { display: grid; gap: .75rem; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.tools { margin-top: .8rem; overflow-wrap: anywhere; }
+.tools p:empty { display: none; }
+.tools form { max-width: 28rem; }
+.tools input:not([type=checkbox]), .tools select, .tools textarea {
+  display: block; width: 100%; padding: .65rem; border-radius: .65rem;
+  border: 1px solid var(--color-border); font: inherit; background: white;
+}
+.line, .flag { display: flex; gap: .65rem; align-items: center; flex-wrap: wrap; }
+.flag { color: var(--color-text-muted); justify-content: center; padding: .4rem; background: none; border: none; font: inherit; font-size: .9rem; cursor: pointer; }
+.flag:hover, .tools [aria-pressed=true] { color: var(--color-accent); }
+.avatar { border-radius: 50%; width: 3.5rem; height: 3.5rem; }
+.saved { display: flex; flex-direction: column; min-width: 0; }

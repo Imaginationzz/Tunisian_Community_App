@@ -67,3 +67,8 @@
   .search input { flex-basis: 100%; }
   .search select { flex: 1; min-width: 0; }
 }
+
+@media (max-width: 850px) {
+  .side nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .side a { text-align: center; overflow-wrap: anywhere; }
+}

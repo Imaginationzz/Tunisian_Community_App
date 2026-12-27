@@ -1,0 +1,21 @@
+﻿.back { color: var(--color-primary); font-weight: 600; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.metrics > div, .panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem;
+}
+.metrics dt { display: flex; gap: .6rem; align-items: center; }
+.metrics svg { color: var(--color-primary); flex-shrink: 0; }
+.metrics dd { font-size: 2rem; font-weight: 800; margin: .5rem 0 0; }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; border-top: 1px solid var(--color-border); padding: .9rem 0; }
+.row span { color: var(--color-primary); min-width: 6rem; }
+.row strong { overflow-wrap: anywhere; }
+.row time { margin-inline-start: auto; color: var(--color-text-muted); font-size: .875rem; }
+@media (max-width: 800px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  .metrics > div { padding: .8rem; font-size: .875rem; }
+  .metrics dt { flex-wrap: wrap; }
+  .row strong { order: 1; width: 100%; }
+}

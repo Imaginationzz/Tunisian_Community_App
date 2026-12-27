@@ -53,3 +53,21 @@ A bilingual (**Arabic RTL** & **English LTR**) community web app for Tunisians i
    - `NEXT_PUBLIC_APP_URL` (same URL)
 4. Run `npm run db:push` once against your Neon `DATABASE_URL` (and optionally `npm run db:seed`).
 5. Deploy!
+
+## Admin access
+
+Sign up normally, then confirm the intended account in the correct Neon branch.
+Look up its ID in the public schema using the account email.
+
+```sql
+SELECT id, email FROM public."user" WHERE email = 'your-address@example.com';
+```
+
+Set ADMIN_USER_IDS to the exact ID in .env.local and restart the development
+server. For Vercel, use the production account ID in the Production environment
+and redeploy. Multiple IDs can be separated by commas. Keep this variable
+server-only. Removing an ID and restarting or redeploying revokes access.
+
+Open My Account → Admin dashboard or visit /en/admin or /ar/admin.
+The dashboard is read-only. Guests go to login and ordinary users receive 404.
+Run role tests with `node --import tsx --test src/lib/roles.test.ts`.

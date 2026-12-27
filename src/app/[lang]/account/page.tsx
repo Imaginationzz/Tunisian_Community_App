@@ -1,3 +1,4 @@
+import { roleFor } from "@/lib/roles";
 import Link from "next/link";
 import { CalendarPlus, Plus, User } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
@@ -95,6 +96,11 @@ export default async function AccountPage({
             <CalendarPlus size={15} />
             <span>{dict.account.quickAddEvent}</span>
           </Link>
+          {roleFor(session.user.id) === "admin" && (
+            <Link href={`/${locale}/admin`} className="btn btn-primary btn-sm">
+              {locale === "ar" ? "لوحة الإدارة" : "Admin dashboard"}
+            </Link>
+          )}
           <SignOutButton label={dict.nav.logout} redirectTo={`/${locale}`} />
         </div>
       </div>

@@ -46,8 +46,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const updated = await db
     .update(listings)
-    .set({ status: parsed.data.status, updatedAt: new Date() })
-    .where(and(eq(listings.id, id), eq(listings.userId, session.user.id)))
+    .set({ status: parsed.data.status, ...(parsed.data.status !== "available" && { featured: false }), updatedAt: new Date() })
+    .where(and(eq(listings.id, id), eq(listings.userId, session.user.id), eq(listings.hidden, false)))
     .returning({ id: listings.id, status: listings.status });
 
   if (updated.length === 0) {
@@ -72,7 +72,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   const deleted = await db
     .delete(listings)
-    .where(and(eq(listings.id, id), eq(listings.userId, session.user.id)))
+    .where(and(eq(listings.id, id), eq(listings.userId, session.user.id), eq(listings.hidden, false)))
     .returning({ id: listings.id });
 
   if (deleted.length === 0) {

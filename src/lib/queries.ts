@@ -34,6 +34,7 @@ function mapListingRow(row: {
   area: string;
   condition: string;
   status: string;
+  featured?: boolean;
   imageUrl: string | null;
   contactInfo: string;
   userId: string;
@@ -49,6 +50,7 @@ function mapListingRow(row: {
     area: row.area as AreaKey,
     condition: row.condition as ConditionKey,
     status: row.status as ListingStatus,
+    featured: row.featured && row.status === "available",
     imageUrl: row.imageUrl,
     contactInfo: row.contactInfo,
     userId: row.userId,
@@ -115,7 +117,7 @@ export async function getListings(filters: ListingFilters): Promise<{
   }
 
   const db = getDb();
-  const conditions = [eq(listings.type, filters.type)];
+  const conditions = [eq(listings.type, filters.type), eq(listings.hidden, false)];
 
   if (filters.category && filters.category !== "all") {
     conditions.push(eq(listings.category, filters.category));
@@ -141,6 +143,7 @@ export async function getListings(filters: ListingFilters): Promise<{
       area: listings.area,
       condition: listings.condition,
       status: listings.status,
+      featured: listings.featured,
       imageUrl: listings.imageUrl,
       contactInfo: listings.contactInfo,
       userId: listings.userId,
@@ -150,7 +153,7 @@ export async function getListings(filters: ListingFilters): Promise<{
     .from(listings)
     .leftJoin(user, eq(listings.userId, user.id))
     .where(and(...conditions))
-    .orderBy(desc(listings.createdAt));
+    .orderBy(desc(and(eq(listings.featured, true), eq(listings.status, "available"))!), desc(listings.createdAt));
 
   const rows = filters.limit ? await baseQuery.limit(filters.limit) : await baseQuery;
   return { items: rows.map(mapListingRow), isDemo: false };
@@ -178,6 +181,7 @@ export async function getListingById(id: string): Promise<{
       area: listings.area,
       condition: listings.condition,
       status: listings.status,
+      featured: listings.featured,
       imageUrl: listings.imageUrl,
       contactInfo: listings.contactInfo,
       userId: listings.userId,
@@ -186,7 +190,7 @@ export async function getListingById(id: string): Promise<{
     })
     .from(listings)
     .leftJoin(user, eq(listings.userId, user.id))
-    .where(eq(listings.id, id))
+    .where(and(eq(listings.id, id), eq(listings.hidden, false)))
     .limit(1);
 
   return { item: row ? mapListingRow(row) : null, isDemo: false };
@@ -281,6 +285,7 @@ export async function getUserPosts(userId: string): Promise<{
         area: listings.area,
         condition: listings.condition,
         status: listings.status,
+        featured: listings.featured,
         imageUrl: listings.imageUrl,
         contactInfo: listings.contactInfo,
         userId: listings.userId,
@@ -289,7 +294,7 @@ export async function getUserPosts(userId: string): Promise<{
       })
       .from(listings)
       .leftJoin(user, eq(listings.userId, user.id))
-      .where(eq(listings.userId, userId))
+      .where(and(eq(listings.userId, userId), eq(listings.hidden, false)))
       .orderBy(desc(listings.createdAt)),
     db
       .select({

@@ -69,5 +69,27 @@ and redeploy. Multiple IDs can be separated by commas. Keep this variable
 server-only. Removing an ID and restarting or redeploying revokes access.
 
 Open My Account → Admin dashboard or visit /en/admin or /ar/admin.
-The dashboard is read-only. Guests go to login and ordinary users receive 404.
-Run role tests with `node --import tsx --test src/lib/roles.test.ts`.
+Guests go to login and ordinary users receive a not-found page.
+
+## Deploying admin management
+
+Before deploying this version to an existing database, run the entire
+`admin-migration.sql` file in the SQL editor on that branch. Repeat for
+each independent database, including production and preview as needed.
+The migration adds three default-false flags and a moderation log. Running it
+again preserves existing flags. New installations using db:push already
+include the new schema. If using initialize-production.sql for an empty
+database, follow it with admin-migration.sql.
+
+- Members allows search by name or email and links to each member's listings.
+  Suspension revokes sessions and blocks new sign-ins. Existing posts remain
+  visible unless hidden separately. Reactivation allows a fresh sign-in.
+- Listings supports title and description edits, hiding and restoring posts.
+  Hide a listing before permanently deleting it. Removing a listing does
+  not delete its uploaded image from Blob storage.
+- Feature an available giveaway to prioritize it on the homepage and board.
+  Hiding or changing its status clears the featured flag.
+- Each successful action records the actor ID, target ID, action and time
+  in public.moderation_log. Admin accounts cannot be suspended.
+
+Run tests with `node --import tsx --test src/lib/roles.test.ts src/lib/moderation.test.ts`.

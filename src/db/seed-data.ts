@@ -1,6 +1,7 @@
 import type { AreaKey, CategoryKey, ConditionKey, EventCategory, ListingStatus, ListingType } from "@/lib/constants";
 
 export interface PublicListing {
+  featured?: boolean;
   id: string;
   type: ListingType;
   title: string;

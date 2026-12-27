@@ -14,6 +14,7 @@ export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  suspended: boolean("suspended").notNull().default(false),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -75,6 +76,8 @@ export const listings = pgTable(
     area: text("area").notNull(),
     condition: text("condition").notNull().default("gently_used"),
     status: text("status").notNull().default("available"), // "available" | "reserved" | "completed"
+    hidden: boolean("hidden").notNull().default(false),
+    featured: boolean("featured").notNull().default(false),
     imageUrl: text("image_url"),
     contactInfo: text("contact_info").notNull(),
     userId: text("user_id")
@@ -112,3 +115,11 @@ export const events = pgTable(
     index("events_user_idx").on(table.userId),
   ]
 );
+
+export const moderationLog = pgTable("moderation_log", {
+  id: text("id").primaryKey(),
+  actorId: text("actor_id").notNull(),
+  targetId: text("target_id").notNull(),
+  action: text("action").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

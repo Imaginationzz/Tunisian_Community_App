@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -25,6 +26,17 @@ function createAuth() {
       enabled: true,
       requireEmailVerification: false,
       minPasswordLength: 8,
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          async before(session) {
+            const [member] = await getDb().select({ suspended: schema.user.suspended })
+              .from(schema.user).where(eq(schema.user.id, session.userId));
+            if (!member || member.suspended) return false;
+          },
+        },
+      },
     },
     plugins: [nextCookies()],
   });

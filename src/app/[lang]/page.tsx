@@ -20,6 +20,8 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getEvents, getListings } from "@/lib/queries";
 import styles from "./page.module.css";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage({
   params,
 }: {

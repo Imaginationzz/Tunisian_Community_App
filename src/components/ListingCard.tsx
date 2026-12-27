@@ -39,6 +39,7 @@ export function ListingCard({ item, locale }: ListingCardProps) {
           <Gift size={42} strokeWidth={1.5} className={styles.placeholderIcon} />
         )}
         <div className={styles.topBadges}>
+          {item.featured && <span className="badge badge-accent">{locale === "ar" ? "مميز" : "Featured"}</span>}
           <span className={`badge ${statusClass}`}>
             {getStatusLabel(item.status, item.type, locale)}
           </span>

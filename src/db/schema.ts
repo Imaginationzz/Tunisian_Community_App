@@ -12,17 +12,21 @@ import {
 /*  Better Auth Core Tables                                                   */
 /* -------------------------------------------------------------------------- */
 
-export const user = pgTable("user", {
+export const authUserColumns = () => ({
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   suspended: boolean("suspended").notNull().default(false),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
-  avatar: text("avatar"),
-  bio: text("bio").notNull().default(""),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const user = pgTable("user", {
+  ...authUserColumns(),
+  avatar: text("avatar"),
+  bio: text("bio").notNull().default(""),
 });
 
 export const session = pgTable("session", {

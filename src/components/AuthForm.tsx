@@ -35,6 +35,16 @@ export function AuthForm({
   const nextPath =
     redirectTo && redirectTo.startsWith("/") ? redirectTo : `/${locale}/account`;
 
+  function authError(status: number, message?: string) {
+    const ar = locale === "ar";
+    if (status >= 500) return ar
+      ? `تعذّر الاتصال بخدمة الحسابات (${status}). حاول لاحقاً.`
+      : `Account service unavailable (${status}). Try again later.`;
+    if (status === 429) return ar ? "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً." : "Too many attempts. Wait before trying again.";
+    if (!isSignup && status === 401) return ar ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "Incorrect email or password.";
+    return message || dict.errors.generic;
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -53,7 +63,7 @@ export function AuthForm({
           password,
         });
         if (res.error) {
-          setError(res.error.message || dict.errors.generic);
+          setError(authError(res.error.status, res.error.message));
           setLoading(false);
           return;
         }
@@ -63,7 +73,7 @@ export function AuthForm({
           password,
         });
         if (res.error) {
-          setError(res.error.message || dict.errors.generic);
+          setError(authError(res.error.status, res.error.message));
           setLoading(false);
           return;
         }
@@ -72,7 +82,7 @@ export function AuthForm({
       router.push(nextPath);
       router.refresh();
     } catch {
-      setError(dict.errors.generic);
+      setError(locale === "ar" ? "تعذر إكمال الطلب. تحقق من اتصالك وحاول مجدداً." : "Request failed. Check your connection and try again.");
       setLoading(false);
     }
   }

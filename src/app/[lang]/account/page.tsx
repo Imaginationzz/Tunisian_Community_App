@@ -15,6 +15,22 @@ import styles from "@/components/MemberTools.module.css";
 import { getFavorites, getUserPosts } from "@/lib/queries";
 import { getServerSession } from "@/lib/session";
 
+async function loadCommunity(userId: string) {
+  try {
+    const [saved, [profile]] = await Promise.all([
+      getFavorites(userId),
+      getDb().select({ name: user.name, avatar: user.avatar, bio: user.bio })
+        .from(user).where(eq(user.id, userId)),
+    ]);
+    return { saved, profile };
+  } catch (error) {
+    const code = (error as { cause?: { code?: string } })?.cause?.code;
+    if (code !== "42703" && code !== "42P01") throw error;
+    console.error("Account profile or favorites schema unavailable", code);
+    return null;
+  }
+}
+
 export default async function AccountPage({
   params,
 }: {
@@ -63,11 +79,12 @@ export default async function AccountPage({
     );
   }
 
-  const [posts, saved, [profile]] = await Promise.all([
+  const [posts, community] = await Promise.all([
     getUserPosts(session.user.id),
-    getFavorites(session.user.id),
-    getDb().select({ name: user.name, avatar: user.avatar, bio: user.bio }).from(user).where(eq(user.id, session.user.id)),
+    loadCommunity(session.user.id),
   ]);
+  const profile = community?.profile;
+  const saved = community?.saved ?? [];
   const myGiveaways = posts.listings.filter((l) => l.type === "giveaway");
   const myRequests = posts.listings.filter((l) => l.type === "request");
 
@@ -89,12 +106,12 @@ export default async function AccountPage({
       >
         <div style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>
           <h1 style={{ fontSize: "var(--text-2xl)", fontWeight: 800 }}>
-            {profile.name}
+            {profile?.name ?? session.user.name}
           </h1>
           <p style={{ color: "var(--color-text-muted)", fontSize: "var(--text-sm)" }}>
             {session.user.email}
           </p>
-          <Profile {...profile} locale={locale}/>
+          {profile && <Profile {...profile} locale={locale}/>}
         </div>
 
         <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
@@ -119,7 +136,9 @@ export default async function AccountPage({
         <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>
           {locale === "ar" ? "المفضلة" : "Favorites"} ({saved.length})
         </h2>
-        {saved.length ? <div className="grid-3">
+        {!community ? <p role="status">{locale === "ar"
+          ? "الملف الشخصي والمفضلة غير متاحين مؤقتاً."
+          : "Profile editing and favorites are temporarily unavailable."}</p> : saved.length ? <div className="grid-3">
           {saved.map(item => <div key={item.id} className={styles.saved}>
             <ListingCard item={item} locale={locale}/>
             <ListingTools locale={locale} id={item.id} saved compact/>

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { cairo, jakarta } from "@/app/fonts";
+import "@/app/fonts";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
@@ -61,7 +61,6 @@ export default async function LocaleLayout({
     <html
       lang={lang}
       dir={dir}
-      className={`${jakarta.variable} ${cairo.variable}`}
     >
       <body>
         <Navbar

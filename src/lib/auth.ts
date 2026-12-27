@@ -1,9 +1,13 @@
+import { pgTable } from "drizzle-orm/pg-core";
 import { eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
+
+// Keep the auth adapter independent of optional profile columns.
+const authUser = pgTable("user", schema.authUserColumns());
 
 let authInstance: ReturnType<typeof createAuth> | null = null;
 
@@ -12,7 +16,7 @@ function createAuth() {
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       schema: {
-        user: schema.user,
+        user: authUser,
         session: schema.session,
         account: schema.account,
         verification: schema.verification,

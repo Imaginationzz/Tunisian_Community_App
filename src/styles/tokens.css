@@ -30,8 +30,8 @@
   --color-danger-soft: #feeceb;
 
   /* Typography */
-  --font-en: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-ar: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --font-en: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-ar: "Cairo Variable", "Cairo", "Segoe UI", Tahoma, sans-serif;
   --font-sans: var(--font-en);
 
   --text-xs: 0.78rem;

@@ -13,6 +13,8 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/cairo": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/blob": "^3.0.1",
     "better-auth": "^1.7.31",

@@ -52,7 +52,7 @@ export function ListingCard({ item, locale }: ListingCardProps) {
           {getCategoryLabel(item.category, locale)}
         </span>
         <h3 className={styles.title}>{item.title}</h3>
-        <p className={styles.desc}>{item.description}</p>
+        {item.description && <p className={styles.desc}>{item.description}</p>}
 
         <div className={styles.meta}>
           <span className={styles.metaItem}>

@@ -5,8 +5,8 @@ import type { Action } from "@/lib/moderation";
 import { moderate } from "./actions";
 import styles from "./admin.module.css";
 
-export function Controls({ id, name, options, ar, description }: {
-  id: string; name: string; options: Action[]; ar: boolean; description?: string;
+export function Controls({ id, name, options, ar, description, giveaway }: {
+  id: string; name: string; options: Action[]; ar: boolean; description?: string; giveaway?: boolean;
 }) {
   const labels = ar
     ? { resolve: "تمت المعالجة", dismiss: "رفض البلاغ", suspend: "تعليق الحساب", reactivate: "إعادة التفعيل", hide: "إخفاء", restore: "إظهار", feature: "تمييز", unfeature: "إلغاء التمييز", edit: "تعديل", remove: "حذف نهائي" }
@@ -48,7 +48,8 @@ export function Controls({ id, name, options, ar, description }: {
           {action === "suspend" && <p>{ar ? "سيتم تسجيل الخروج من كل الأجهزة. ستبقى الإعلانات المنشورة مرئية." : "All sessions will end. Existing listings will stay visible."}</p>}
           {action === "edit" && <>
             <label>{ar ? "العنوان" : "Title"}<input required name="title" dir="auto" minLength={3} maxLength={120} defaultValue={name} /></label>
-            <label>{ar ? "الوصف" : "Description"}<textarea required name="description" dir="auto" rows={6} minLength={10} maxLength={2000} defaultValue={description} /></label>
+            <input type="hidden" name="type" value={giveaway ? "giveaway" : "request"}/>
+            <label>{ar ? "الوصف" : "Description"}{giveaway && (ar ? " (اختياري)" : " (optional)")}<textarea required={!giveaway} name="description" dir="auto" rows={6} minLength={giveaway ? undefined : 10} maxLength={2000} defaultValue={description} /></label>
           </>}
           {error && <p role="alert">{ar ? "تعذر الحفظ. تحقق من البيانات وحدّث الصفحة." : "Couldn't save. Check the details and refresh the page."}</p>}
           <div className={styles.controls}>

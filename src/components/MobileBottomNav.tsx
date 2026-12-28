@@ -24,7 +24,7 @@ export function MobileBottomNav({ locale, dict }: MobileBottomNavProps) {
     locale === "ar"
       ? {
           home: "الرئيسية",
-          giveaways: "عطايا",
+          giveaways: "هبة",
           post: "أضف",
           requests: "مطلوب",
           events: "فعاليات",

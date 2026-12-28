@@ -90,7 +90,7 @@ export function ListingDetailView({
             </div>
 
             <h1 className={styles.title}>{item.title}</h1>
-            <p className={styles.description}>{item.description}</p>
+            {item.description && <p className={styles.description}>{item.description}</p>}
           </div>
         </article>
 

@@ -25,10 +25,8 @@ const conditionKeys = ["new", "gently_used", "well_loved", "any"] as const;
 const statusKeys = ["available", "reserved", "completed"] as const;
 const eventCategoryKeys = ["community", "culture", "workshop", "family", "sports"] as const;
 
-export const createListingSchema = z.object({
-  type: z.enum(["giveaway", "request"]),
+const listingFields = z.object({
   title: z.string().trim().min(3).max(120),
-  description: z.string().trim().min(10).max(2000),
   category: z.enum(categoryKeys),
   area: z.enum(areaKeys),
   condition: z.enum(conditionKeys).default("gently_used"),
@@ -44,6 +42,14 @@ export const createListingSchema = z.object({
     .nullable()
     .optional(),
 });
+
+const description = z.string().trim().max(2000);
+const giveaway = listingFields.extend({ type: z.literal("giveaway"), description: description.default("") });
+const request = listingFields.extend({ type: z.literal("request"), description: description.min(10) });
+export const createListingSchema = z.discriminatedUnion("type", [giveaway, request]);
+const editable = { title: true, description: true } as const;
+export const giveawayEdit = giveaway.pick(editable);
+export const requestEdit = request.pick(editable);
 
 export const updateListingStatusSchema = z.object({
   status: z.enum(statusKeys),

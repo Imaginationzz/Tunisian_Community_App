@@ -164,13 +164,13 @@ export function PostForm({
 
         <div className="field">
           <label htmlFor="description" className="label">
-            {dict.post.fieldDescription}
+            {dict.post.fieldDescription}{type === "giveaway" && (locale === "ar" ? " (اختياري)" : " (optional)")}
           </label>
           <textarea
             id="description"
             className="textarea"
-            required
-            minLength={10}
+            required={type === "request"}
+            minLength={type === "request" ? 10 : undefined}
             maxLength={2000}
             placeholder={dict.post.fieldDescriptionPlaceholder}
             value={description}

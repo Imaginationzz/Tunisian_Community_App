@@ -75,7 +75,7 @@ export const NEWCOMER_GUIDES: GuideSection[] = [
         id: "winter-coat",
         ar: "تجهيز ملابس الشتاء الأساسية",
         en: "Prepare essential winter clothing",
-        hintAr: "معطف مقاوم للريح والماء، حذاء شتوي مبطّن (Boots)، قفازات وقبعة. تفقّد قسم العطايا المجانية!",
+        hintAr: "معطف مقاوم للريح والماء، حذاء شتوي مبطّن (Boots)، قفازات وقبعة. تفقّد قسم الهبات المجانية!",
         hintEn: "Waterproof insulated parka, winter boots, gloves, and toque. Check our Giveaways first!",
       },
       {

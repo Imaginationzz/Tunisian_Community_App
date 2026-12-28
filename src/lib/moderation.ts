@@ -1,14 +1,13 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { roleFor } from "./roles";
-import { createListingSchema } from "./validation";
+import { giveawayEdit, requestEdit } from "./validation";
 
 export const actions = ["suspend", "reactivate", "hide", "restore", "feature", "unfeature", "edit", "remove", "resolve", "dismiss"] as const;
 export type Action = typeof actions[number];
 
 const target = z.string().trim().min(1).max(255);
 const input = z.object({ action: z.enum(actions), id: target });
-const changes = createListingSchema.pick({ title: true, description: true });
 
 // The caller supplies the authenticated session ID, never an ID from the form.
 export function moderationStatement(actor: string | undefined, data: FormData) {
@@ -49,10 +48,12 @@ export function moderationStatement(actor: string | undefined, data: FormData) {
         WHERE id = ${id} AND featured`;
       break;
     case "edit": {
+      const changes = fields.type === "giveaway" ? giveawayEdit : requestEdit;
       const edit = changes.safeParse(fields);
       if (!edit.success) return null;
       change = sql`UPDATE public.listings SET title = ${edit.data.title},
-        description = ${edit.data.description}, updated_at = now() WHERE id = ${id}`;
+        description = ${edit.data.description}, updated_at = now() WHERE id = ${id}
+        AND (type = 'giveaway' OR ${edit.data.description.length} >= 10)`;
       break;
     }
     case "remove":

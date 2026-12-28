@@ -185,9 +185,9 @@ export default async function AdminPage({ params, searchParams }: {
                 {post.featured && <span><Star size={14}/> {t("Featured", "مميز")}</span>}
                 <h3 dir="auto">{post.hidden ? post.title : <Link href={`/${lang}/${giveaway ? "giveaways" : "requests"}/${post.id}`}>{post.title}</Link>}</h3>
                 <small><bdi>{post.name}</bdi> · {date.format(post.date)}</small>
-                {!overview && <details><summary>{t("Description", "الوصف")}</summary><p dir="auto">{post.description}</p></details>}
+                {!overview && post.description && <details><summary>{t("Description", "الوصف")}</summary><p dir="auto">{post.description}</p></details>}
               </div>
-              {!overview && <Controls ar={ar} id={post.id} name={post.title} description={post.description}
+              {!overview && <Controls ar={ar} id={post.id} name={post.title} description={post.description} giveaway={giveaway}
                 options={post.hidden ? ["edit", "restore", "remove"] : giveaway && post.status === "available"
                   ? ["edit", post.featured ? "unfeature" : "feature", "hide"] : ["edit", "hide"]}/>}
             </article>;

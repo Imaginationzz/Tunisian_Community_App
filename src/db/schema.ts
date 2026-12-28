@@ -107,6 +107,8 @@ export const events = pgTable(
     id: text("id").primaryKey(),
     title: text("title").notNull(),
     description: text("description").notNull(),
+    status: text("status").notNull().default("pending"),
+    featured: boolean("featured").notNull().default(false),
     startsAt: timestamp("starts_at").notNull(),
     location: text("location").notNull(),
     area: text("area").notNull().default("centretown"),
@@ -150,3 +152,22 @@ export const reports = pgTable("listing_reports", {
   unique().on(table.reporterId, table.listingId),
   index("listing_reports_status_idx").on(table.status, table.createdAt),
 ]);
+
+export const announcements = pgTable("announcements", {
+  id: text("id").primaryKey(),
+  en: text("en").notNull(),
+  ar: text("ar").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const notifications = pgTable("notifications", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  en: text("en").notNull(),
+  ar: text("ar").notNull(),
+  seen: boolean("seen").notNull().default(false),
+  announcementId: text("announcement_id").references(() => announcements.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, table => [index("notifications_user_idx").on(table.userId, table.createdAt)]);

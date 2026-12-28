@@ -1,4 +1,5 @@
 import { roleFor } from "@/lib/roles";
+import { Inbox } from "@/components/CommunityUpdates";
 import Link from "next/link";
 import { CalendarPlus, Plus, User } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
@@ -32,11 +33,13 @@ async function loadCommunity(userId: string) {
 }
 
 export default async function AccountPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ inbox?: string }>;
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
+  const inboxPage = Math.min(100000, Math.max(1, Math.floor(Number((await searchParams)?.inbox) || 1)));
   const locale = isLocale(lang) ? lang : "ar";
   const dict = getDictionary(locale);
 
@@ -176,7 +179,8 @@ export default async function AccountPage({
         )}
       </section>
 
-      <section>
+      <Inbox userId={session.user.id} locale={locale} page={inboxPage}/>
+      <section id="events" style={{ scrollMarginTop: "7rem" }}>
         <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>
           {dict.account.myEvents} ({posts.events.length})
         </h2>

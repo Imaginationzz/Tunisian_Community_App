@@ -1,0 +1,12 @@
+.banner, .inbox { overflow-wrap: anywhere; }
+.banner { padding-block: 1.25rem; border-bottom: 1px solid var(--color-border); }
+.banner h2, .inbox h2 { display: flex; gap: .65rem; align-items: center; color: var(--color-primary); font-size: 1.15rem; }
+.banner p { margin-top: .55rem; white-space: pre-line; }
+.inbox { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: 1.3rem; margin-bottom: 2rem; scroll-margin-top: 7rem; }
+.inbox header, .inbox article, .inbox footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; }
+.inbox article { margin-top: .8rem; border-top: 1px solid var(--color-border); padding: .85rem; }
+.inbox article[data-unread=true] { background: var(--color-primary-soft); border-inline-start: 3px solid var(--color-primary); }
+.inbox article div { flex: 1 1 16rem; }
+.inbox small { color: var(--color-text-muted); }
+.inbox a, .inbox button { cursor: pointer; color: var(--color-primary); background: transparent; border: none; font: inherit; font-weight: 600; }
+.inbox button:hover { text-decoration: underline; }

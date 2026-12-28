@@ -62,5 +62,6 @@ export const createEventSchema = z.object({
     .max(300)
     .optional()
     .nullable()
-    .transform((v) => (v && v.length > 0 ? v : null)),
+    .transform((v) => v || null)
+    .refine(v => !v || /^https?:\/\//i.test(v) && URL.canParse(v), "Use an HTTP or HTTPS link"),
 });

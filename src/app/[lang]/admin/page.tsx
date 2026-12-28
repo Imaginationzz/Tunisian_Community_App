@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, ilike, or } from "drizzle-orm";
 import { reasons } from "@/lib/community";
-import { Flag, Users, Gift, HandHeart, CalendarDays, CheckCircle, UserPlus, LayoutDashboard, ShieldCheck, ListFilter, EyeOff, Star, Search } from "lucide-react";
+import { Publishing } from "./Publishing";
+import { Megaphone, Flag, Users, Gift, HandHeart, CalendarDays, CheckCircle, UserPlus, LayoutDashboard, ShieldCheck, ListFilter, EyeOff, Star, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db";
@@ -33,6 +34,8 @@ export default async function AdminPage({ params, searchParams }: {
     ["members", t("Members", "الأعضاء"), Users],
     ["listings", t("Listings", "الإعلانات"), ListFilter],
     ["reports", t("Reports", "البلاغات"), Flag],
+    ["events", t("Events", "الفعاليات"), CalendarDays],
+    ["announcements", t("Announcements", "التنبيهات"), Megaphone],
   ] as const;
   const query = await searchParams;
   const [tab, heading] = tabs.find(([key]) => key === query.tab) ?? tabs[0];
@@ -87,20 +90,20 @@ export default async function AdminPage({ params, searchParams }: {
     .innerJoin(user, eq(user.id, listings.userId)).where(listingWhere)
     .orderBy(desc(eq(reports.status, "open")), desc(reports.createdAt), reports.id)
     .limit(size + 1).offset((page - 1) * size) : [];
-  const posts = members || reviewing ? [] : await db.select({
+  const posts = tab !== "listings" && !overview ? [] : await db.select({
     id: listings.id, name: user.name, title: listings.title, description: listings.description,
     type: listings.type, status: listings.status, hidden: listings.hidden, featured: listings.featured,
     date: listings.createdAt,
   }).from(listings).innerJoin(user, eq(listings.userId, user.id)).where(listingWhere)
     .orderBy(desc(listings.createdAt), listings.id).limit(overview ? 5 : size + 1).offset((page - 1) * size);
   const counts = overview ? await Promise.all([
-    db.$count(user), db.$count(user, gte(user.createdAt, week)), db.$count(events, gte(events.startsAt, new Date())),
+    db.$count(user), db.$count(user, gte(user.createdAt, week)), db.$count(events, and(eq(events.status, "approved"), gte(events.startsAt, new Date()))),
     ...listingFilters.slice(2, 5).map(([, , condition]) => db.$count(listings, condition)),
   ]) : [];
   const cards = [
     [Users, t("Members", "الأعضاء"), url("members")],
     [UserPlus, t("New members in 7 days", "أعضاء جدد خلال ٧ أيام"), url("members", "new")],
-    [CalendarDays, t("Upcoming events", "الفعاليات القادمة"), `/${lang}/events`],
+    [CalendarDays, t("Upcoming events", "الفعاليات القادمة"), url("events", "approved")],
     [Gift, listingFilters[2][1], url("listings", "available")],
     [HandHeart, listingFilters[3][1], url("listings", "open")],
     [CheckCircle, listingFilters[4][1], url("listings", "completed")],
@@ -108,6 +111,7 @@ export default async function AdminPage({ params, searchParams }: {
   const owner = tab === "listings" && typeof query.owner === "string" ? query.owner : "";
   const paginate = (n: number) => url(tab, selected?.[0], q, n) + (owner ? "&owner=" + encodeURIComponent(owner) : "");
   const rows = reviewing ? queue : members ? people : posts;
+  const waiting = await db.$count(events, eq(events.status, "pending"));
   const pending = await db.$count(reports, eq(reports.status, "open"));
 
   return (
@@ -115,7 +119,7 @@ export default async function AdminPage({ params, searchParams }: {
       <aside className={styles.side}>
         <strong><ShieldCheck size={21} />{t("Admin dashboard", "لوحة الإدارة")}</strong>
         <nav aria-label={t("Admin", "الإدارة")}>
-          {tabs.map(([key, label, Icon]) => <Link key={key} href={url(key)} aria-current={key === tab ? "page" : undefined}><Icon size={19}/>{label}{key === "reports" && pending > 0 && <b>({pending})</b>}</Link>)}
+          {tabs.map(([key, label, Icon]) => <Link key={key} href={url(key)} aria-current={key === tab ? "page" : undefined}><Icon size={19}/>{label}{key === "events" && waiting > 0 && <b>({waiting})</b>}{key === "reports" && pending > 0 && <b>({pending})</b>}</Link>)}
         </nav>
         <Link href={`/${lang}/account`}>{t("My account", "حسابي")}</Link>
       </aside>
@@ -126,6 +130,8 @@ export default async function AdminPage({ params, searchParams }: {
             <Icon size={21}/><strong>{counts[i].toLocaleString(lang)}</strong><span>{label}</span>
           </Link>)}
         </div>}
+        {tab === "events" || tab === "announcements" ?
+          <Publishing lang={lang} tab={tab} page={page} filter={typeof query.filter === "string" ? query.filter : ""}/> :
         <section className={styles.panel}>
           {overview ? <header><h2>{t("Latest listings", "أحدث الإعلانات")}</h2>
             <Link href={url("listings")}>{t("View all", "عرض الكل")}</Link></header> :
@@ -191,7 +197,7 @@ export default async function AdminPage({ params, searchParams }: {
             {page.toLocaleString(lang)}
             {rows.length > size && <Link href={paginate(page + 1)}>{t("Next", "التالي")}</Link>}
           </footer>}
-        </section>
+        </section>}
       </div>
     </div>
   );

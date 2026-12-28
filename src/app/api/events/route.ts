@@ -1,3 +1,4 @@
+import { roleFor } from "@/lib/roles";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getDb, isDatabaseConfigured } from "@/db";
@@ -43,7 +44,9 @@ export async function POST(request: Request) {
   const id = crypto.randomUUID();
   const data = parsed.data;
 
+  const status = roleFor(session.user.id) === "admin" ? "approved" : "pending";
   await db.insert(events).values({
+    status,
     id,
     title: data.title,
     description: data.description,
@@ -55,5 +58,5 @@ export async function POST(request: Request) {
     userId: session.user.id,
   });
 
-  return NextResponse.json({ id }, { status: 201 });
+  return NextResponse.json({ id, status }, { status: 201 });
 }

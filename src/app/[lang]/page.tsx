@@ -1,3 +1,4 @@
+import { Announcements } from "@/components/CommunityUpdates";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -40,6 +41,7 @@ export default async function HomePage({
 
   return (
     <>
+      <Announcements locale={locale}/>
       <section className={styles.hero}>
         <div className={`container ${styles.heroInner}`}>
           <div>

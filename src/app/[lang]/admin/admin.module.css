@@ -72,3 +72,14 @@
   .side nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .side a { text-align: center; overflow-wrap: anywhere; }
 }
+
+.entry, .editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding-block: 1.1rem; }
+.entry { border-block-start: 1px solid var(--color-border); }
+.entry p { white-space: pre-line; }
+.editor label { display: grid; gap: .3rem; min-width: 0; }
+.editor textarea { min-height: 6rem; }
+.filters { display: flex; gap: .75rem; flex-wrap: wrap; padding-block: 1rem; }
+.filters a[aria-current] { font-weight: 800; text-decoration: underline; }
+@media (max-width: 850px) {
+  .side nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

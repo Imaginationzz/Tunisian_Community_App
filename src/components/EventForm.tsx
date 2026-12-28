@@ -51,7 +51,7 @@ export function EventForm({ locale, dict }: EventFormProps) {
         return;
       }
 
-      router.push(`/${locale}/events/${data.id}`);
+      router.push(data.status === "pending" ? `/${locale}/account#events` : `/${locale}/events/${data.id}`);
       router.refresh();
     } catch {
       setError(dict.errors.generic);
@@ -63,7 +63,7 @@ export function EventForm({ locale, dict }: EventFormProps) {
     <div className={styles.card}>
       <div className={styles.header}>
         <h1 className={styles.title}>{dict.events.newEventTitle}</h1>
-        <p className={styles.subtitle}>{dict.events.newEventSub}</p>
+        <p className={styles.subtitle}>{locale === "ar" ? "تُراجع فعاليات الأعضاء قبل نشرها." : "Member submissions are reviewed before publication."}</p>
       </div>
 
       {error && (

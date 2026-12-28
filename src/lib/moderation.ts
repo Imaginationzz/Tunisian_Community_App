@@ -64,7 +64,29 @@ export function moderationStatement(actor: string | undefined, data: FormData) {
   const revoke = action === "suspend" ? sql`, revoked AS (
     DELETE FROM public.session WHERE user_id IN (SELECT id FROM changed)
   )` : sql.empty();
-  return sql`WITH changed AS (${change} RETURNING id)${revoke}
+  const report = action === "resolve" || action === "dismiss";
+  const member = action === "suspend" || action === "reactivate";
+  const recipient = member ? sql`id` : report ? sql`reporter_id` : sql`user_id`;
+  const message = {
+    resolve: ["Your report was resolved", "تمت معالجة بلاغك"],
+    dismiss: ["Your report was dismissed", "تم رفض بلاغك"],
+    edit: ["An admin edited your listing", "عدّلت الإدارة إعلانك"],
+    hide: ["Your listing was hidden", "تم إخفاء إعلانك"],
+    restore: ["Your listing was restored", "تمت إعادة نشر إعلانك"],
+    feature: ["Your listing was featured", "تم تمييز إعلانك"],
+    unfeature: ["Your listing is no longer featured", "تم إلغاء تمييز إعلانك"],
+    remove: ["Your listing was removed", "تم حذف إعلانك"],
+    suspend: ["Your account was suspended", "تم تعليق حسابك"],
+    reactivate: ["Your account was reactivated", "تمت إعادة تفعيل حسابك"],
+  }[action];
+  const suffix = member ? sql`''` : report
+    ? sql`' · ' || (SELECT title FROM public.listings WHERE id=listing_id)`
+    : sql`' · ' || title`;
+  return sql`WITH changed AS (${change} RETURNING id, ${recipient} AS recipient, ${suffix} AS suffix)${revoke},
+    sent AS (
+      INSERT INTO public.notifications(id,user_id,en,ar)
+      SELECT ${crypto.randomUUID()},recipient,${message[0]} || suffix,${message[1]} || suffix FROM changed
+    )
     INSERT INTO public.moderation_log (id, actor_id, target_id, action)
     SELECT ${crypto.randomUUID()}, ${actor}, id, ${action} FROM changed RETURNING id`;
 }

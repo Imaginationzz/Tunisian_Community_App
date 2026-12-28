@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Globe, Home, Menu, Plus, User, X } from "lucide-react";
+import { Bell, Globe, Home, Menu, Plus, User, X } from "lucide-react";
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -10,12 +10,13 @@ import { authClient } from "@/lib/auth-client";
 import styles from "./Navbar.module.css";
 
 interface NavbarProps {
+  unread: number;
   locale: Locale;
   dict: Dictionary;
   user: { id: string; name: string; email: string } | null;
 }
 
-export function Navbar({ locale, dict, user }: NavbarProps) {
+export function Navbar({ locale, dict, user, unread }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -74,6 +75,10 @@ export function Navbar({ locale, dict, user }: NavbarProps) {
         </nav>
 
         <div className={styles.actions}>
+          {user && <Link href={`/${locale}/account#inbox`} className={styles.bell} onClick={() => setOpen(false)}
+            aria-label={`${locale === "ar" ? "إشعارات غير مقروءة" : "Unread notifications"} (${unread})`}>
+            <Bell size={19}/>{unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}
+          </Link>}
           <Link href={switchedPath} className={styles.langBtn} hrefLang={otherLocale}>
             <Globe size={14} />
             <span>{dict.nav.switchLang}</span>

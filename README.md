@@ -110,3 +110,22 @@ report another member's listing once. Admins can hide the listing separately
 from resolving or dismissing the report in the Reports tab. Permanent listing
 deletion also removes linked favorites and reports. Moderation actions remain
 in the audit log.
+
+## Events, announcements and notifications
+
+Before deploying this version, apply engagement-migration.sql on each existing
+Neon branch after community-migration.sql. Run it before db:push so the migration
+preserves approval for existing events. New databases created using the current
+Drizzle schema include these tables and columns.
+
+- New member events wait for review. Organizers can see their status under
+  My Account. Admin submissions are approved immediately.
+- Admin → Events supports reviewing, editing, cancelling and featuring events.
+  The homepage prioritizes featured upcoming events. Admin edit times use the
+  device timezone. Published times display in Ottawa time.
+- Admin → Announcements publishes both languages for 1 to 90 days. Active
+  announcements appear on the homepage and are delivered to existing active
+  members. Withdrawal or expiry hides them from inboxes as well.
+- The bell links to the notification inbox. Notifications cover announcements,
+  event decisions, listing moderation and report outcomes. Members can mark
+  individual messages or the entire inbox as read. Refresh to see new notices.

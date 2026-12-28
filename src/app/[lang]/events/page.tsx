@@ -5,6 +5,8 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getEvents } from "@/lib/queries";
 
+export const dynamic = "force-dynamic";
+
 export default async function EventsPage({
   params,
 }: {

@@ -18,6 +18,8 @@ export interface PublicListing {
 }
 
 export interface PublicEvent {
+  status?: string;
+  featured?: boolean;
   id: string;
   title: string;
   description: string;

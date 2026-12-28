@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { Bell, Megaphone } from "lucide-react";
+import { desc } from "drizzle-orm";
+import { getDb, isDatabaseConfigured } from "@/db";
+import { announcements, notifications } from "@/db/schema";
+import { activeAnnouncements, inboxFor } from "@/lib/inbox";
+import { markRead } from "@/lib/engagement-actions";
+import { formatDateTime, type Locale } from "@/lib/i18n/config";
+import styles from "./CommunityUpdates.module.css";
+
+export async function Announcements({ locale }: { locale: Locale }) {
+  if (!isDatabaseConfigured()) return null;
+  const rows = await getDb().select().from(announcements).where(activeAnnouncements())
+    .orderBy(desc(announcements.createdAt));
+  if (!rows.length) return null;
+  return <aside className={`container ${styles.banner}`}>
+    <h2><Megaphone size={19}/>{locale === "ar" ? "تنبيهات المجتمع" : "Community announcements"}</h2>
+    {rows.map(row => <p key={row.id} dir="auto">{row[locale]}</p>)}
+  </aside>;
+}
+
+export async function Inbox({ userId, locale, page }: { userId: string; locale: Locale; page: number }) {
+  const ar = locale === "ar";
+  const size = 8;
+  const rows = await getDb().select().from(notifications).where(inboxFor(userId))
+    .orderBy(desc(notifications.createdAt), notifications.id).limit(size + 1).offset((page - 1) * size);
+  const href = (n: number) => `/${locale}/account?inbox=${n}#inbox`;
+  return <section id="inbox" className={styles.inbox}>
+    <header>
+      <h2><Bell size={21}/>{ar ? "الإشعارات" : "Notifications"}</h2>
+      {!!rows.length && <form action={markRead}>
+        <button name="id" value="all">{ar ? "تحديد الكل كمقروء" : "Mark all as read"}</button>
+      </form>}
+    </header>
+    {!rows.length && <p>{ar ? "لا توجد إشعارات." : "No notifications yet."}</p>}
+    {rows.slice(0,size).map(row => <article key={row.id} data-unread={!row.seen}>
+      <div><p dir="auto">{row[locale]}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>
+      {!row.seen && <form action={markRead}>
+        <button name="id" value={row.id}>{ar ? "تمت القراءة" : "Mark as read"}</button>
+      </form>}
+    </article>)}
+    <footer>
+      {page > 1 && <Link href={href(page-1)}>{ar ? "السابق" : "Previous"}</Link>}
+      {rows.length > size && <Link href={href(page+1)}>{ar ? "التالي" : "Next"}</Link>}
+    </footer>
+  </section>;
+}

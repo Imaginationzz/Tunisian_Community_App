@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ilike, or } from "drizzle-orm";
+import { gte, and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { events, listings, user, favorites } from "@/db/schema";
 import {
@@ -69,6 +69,8 @@ function mapEventRow(row: {
   category: string;
   rsvpUrl: string | null;
   userId: string;
+  status: string;
+  featured: boolean;
   organizerName: string | null;
   createdAt: Date;
 }): PublicEvent {
@@ -82,6 +84,8 @@ function mapEventRow(row: {
     category: row.category as EventCategory,
     rsvpUrl: row.rsvpUrl,
     userId: row.userId,
+    status: row.status,
+    featured: row.featured,
     organizerName: row.organizerName ?? "Community Member",
     createdAt: row.createdAt.toISOString(),
   };
@@ -219,12 +223,13 @@ export async function getEvents(limit?: number): Promise<{
       category: events.category,
       rsvpUrl: events.rsvpUrl,
       userId: events.userId,
-      organizerName: user.name,
+      organizerName: user.name, status: events.status, featured: events.featured,
       createdAt: events.createdAt,
     })
     .from(events)
     .leftJoin(user, eq(events.userId, user.id))
-    .orderBy(asc(events.startsAt));
+    .where(and(eq(events.status, "approved"), limit ? gte(events.startsAt, new Date()) : undefined))
+    .orderBy(desc(gte(events.startsAt, new Date())), desc(events.featured), asc(events.startsAt));
 
   const rows = limit ? await baseQuery.limit(limit) : await baseQuery;
   return { items: rows.map(mapEventRow), isDemo: false };
@@ -253,12 +258,12 @@ export async function getEventById(id: string): Promise<{
       category: events.category,
       rsvpUrl: events.rsvpUrl,
       userId: events.userId,
-      organizerName: user.name,
+      organizerName: user.name, status: events.status, featured: events.featured,
       createdAt: events.createdAt,
     })
     .from(events)
     .leftJoin(user, eq(events.userId, user.id))
-    .where(eq(events.id, id))
+    .where(and(eq(events.id, id), eq(events.status, "approved")))
     .limit(1);
 
   return { item: row ? mapEventRow(row) : null, isDemo: false };
@@ -307,7 +312,7 @@ export async function getUserPosts(userId: string): Promise<{
         category: events.category,
         rsvpUrl: events.rsvpUrl,
         userId: events.userId,
-        organizerName: user.name,
+        organizerName: user.name, status: events.status, featured: events.featured,
         createdAt: events.createdAt,
       })
       .from(events)

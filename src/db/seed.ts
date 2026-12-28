@@ -64,6 +64,7 @@ async function seed() {
         id: ev.id,
         title: ev.title,
         description: ev.description,
+        status: "approved",
         startsAt: new Date(ev.startsAt),
         location: ev.location,
         area: ev.area,

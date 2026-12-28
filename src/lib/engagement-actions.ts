@@ -1,0 +1,29 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { getDb } from "@/db";
+import { notifications } from "@/db/schema";
+import { getServerSession } from "./session";
+import { engagementStatement } from "./engagement";
+
+export async function manageCommunity(form: FormData) {
+  const session = await getServerSession();
+  const statement = engagementStatement(session?.user.id, form);
+  if (!statement) return false;
+  const result = await getDb().execute(statement);
+  if (!result.rows.length) return false;
+  revalidatePath("/[lang]", "layout");
+  return true;
+}
+
+export async function markRead(form: FormData) {
+  const session = await getServerSession();
+  const id = form.get("id");
+  if (!session?.user.id || typeof id !== "string" || !id) return;
+  await getDb().update(notifications).set({ seen: true }).where(and(
+    eq(notifications.userId, session.user.id), eq(notifications.seen, false),
+    id === "all" ? undefined : eq(notifications.id, id)
+  ));
+  revalidatePath("/[lang]", "layout");
+}

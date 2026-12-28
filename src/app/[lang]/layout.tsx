@@ -6,7 +6,10 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Navbar } from "@/components/Navbar";
-import { isDatabaseConfigured } from "@/db";
+import { inboxFor } from "@/lib/inbox";
+import { notifications } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
+import { getDb, isDatabaseConfigured } from "@/db";
 import { getDirection, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerSession } from "@/lib/session";
@@ -55,6 +58,8 @@ export default async function LocaleLayout({
   const dict = getDictionary(lang);
   const dir = getDirection(lang);
   const session = await getServerSession();
+  const unread = session ? await getDb().$count(notifications,
+    and(inboxFor(session.user.id), eq(notifications.seen, false))) : 0;
   const isDemo = !isDatabaseConfigured();
 
   return (
@@ -63,7 +68,7 @@ export default async function LocaleLayout({
       dir={dir}
     >
       <body>
-        <Navbar
+        <Navbar unread={unread}
           locale={lang}
           dict={dict}
           user={

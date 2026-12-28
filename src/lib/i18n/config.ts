@@ -25,6 +25,7 @@ export function formatDate(date: Date | string, locale: Locale, options?: Intl.D
 export function formatDateTime(date: Date | string, locale: Locale): string {
   const parsed = typeof date === "string" ? new Date(date) : date;
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-TN" : "en-CA", {
+    timeZone: "America/Toronto",
     weekday: "short",
     year: "numeric",
     month: "short",

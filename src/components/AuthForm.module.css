@@ -38,6 +38,28 @@
   gap: var(--space-4);
 }
 
+.password {
+  position: relative;
+}
+
+.password input {
+  width: 100%;
+  padding-inline-end: 3.25rem;
+}
+
+.password button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 4px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--color-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
 .footer {
   margin-top: var(--space-5);
   text-align: center;

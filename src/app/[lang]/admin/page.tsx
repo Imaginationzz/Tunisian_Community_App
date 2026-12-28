@@ -26,7 +26,7 @@ export default async function AdminPage({ params, searchParams }: {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const session = await getServerSession();
-  if (!session?.user.id) redirect(`/${lang}/login`);
+  if (!session?.user.id) redirect(`/${lang}/login?next=/${lang}/admin`);
   if (roleFor(session.user.id) !== "admin") notFound();
 
   const ar = lang === "ar";

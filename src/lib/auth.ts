@@ -26,6 +26,10 @@ function createAuth() {
     baseURL:
       process.env.BETTER_AUTH_URL ||
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+    // The canonical URL is already trusted. Allow only this deployment's exact aliases.
+    trustedOrigins: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+      .filter((host): host is string => !!host && /^[a-z0-9-]+\.vercel\.app$/i.test(host))
+      .map(host => `https://${host}`),
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,

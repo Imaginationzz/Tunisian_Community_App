@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
 import type { Locale } from "@/lib/i18n/config";
@@ -28,6 +28,10 @@ export function AuthForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const visibilityLabel = visible
+    ? { ar: "إخفاء كلمة المرور", en: "Hide password", fr: "Masquer le mot de passe" }[locale]
+    : { ar: "إظهار كلمة المرور", en: "Show password", fr: "Afficher le mot de passe" }[locale];
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -47,6 +51,7 @@ export function AuthForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setVisible(false);
     setError(null);
 
     if (!dbConfigured) {
@@ -154,18 +159,32 @@ export function AuthForm({
           <label htmlFor="password" className="label">
             {dict.auth.passwordLabel}
           </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            required
-            minLength={isSignup ? 8 : 1}
-            autoComplete={isSignup ? "new-password" : "current-password"}
-            className="input"
-            placeholder={dict.auth.passwordPlaceholder}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <div className={styles.password}>
+            <input
+              id="password"
+              name="password"
+              type={visible ? "text" : "password"}
+              required
+              minLength={isSignup ? 8 : 1}
+              autoComplete={isSignup ? "new-password" : "current-password"}
+              autoCapitalize="none"
+              spellCheck={false}
+              className="input"
+              placeholder={dict.auth.passwordPlaceholder}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              aria-label={visibilityLabel}
+              title={visibilityLabel}
+              aria-controls="password"
+              disabled={loading}
+              onClick={() => setVisible(value => !value)}
+            >
+              {visible ? <EyeOff aria-hidden size={20} /> : <Eye aria-hidden size={20} />}
+            </button>
+          </div>
         </div>
 
         <button

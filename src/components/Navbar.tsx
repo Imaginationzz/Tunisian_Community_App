@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { hub } from "@/lib/boards";
+import { boards, hub } from "@/lib/boards";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Globe, Home, Menu, Plus, User, X } from "lucide-react";
 import { useState } from "react";
@@ -28,10 +28,18 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
     { href: `/${locale}`, label: dict.nav.home, exact: true },
     { href: `/${locale}/giveaways`, label: dict.nav.giveaways },
     { href: `/${locale}/requests`, label: dict.nav.requests },
-    { href: `/${locale}/community`, label: hub[locale] },
     { href: `/${locale}/events`, label: dict.nav.events },
     { href: `/${locale}/newcomers`, label: dict.nav.newcomers },
     { href: `/${locale}/info`, label: dict.nav.info },
+  ];
+
+  const community = `/${locale}/community`;
+  const shortcuts = [
+    { href: community, label: hub[locale] },
+    ...(["jobs", "housing", "rides"] as const).map(key => ({
+      href: `${community}/${key}`,
+      label: boards[key].name[locale],
+    })),
   ];
 
   function isActive(href: string, exact?: boolean) {
@@ -119,6 +127,19 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
           </button>
         </div>
       </div>
+
+      <nav className={styles.shortcuts} aria-label={hub[locale]}>
+        {shortcuts.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(href, href === community) ? "location" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       <div className={`${styles.mobilePanel} ${open ? styles.mobilePanelOpen : ""}`}>
         <div className="container">

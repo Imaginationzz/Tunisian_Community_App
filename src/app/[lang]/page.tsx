@@ -1,5 +1,3 @@
-import { boards,hub } from "@/lib/boards";
-import boardStyle from "./community/board.module.css";
 import { Announcements } from "@/components/CommunityUpdates";
 import Link from "next/link";
 import {
@@ -112,10 +110,6 @@ export default async function HomePage({
           </div>
         </div>
       </section>
-      <nav className={"container "+boardStyle.shortcuts} aria-label={hub[locale]}>
-        <Link href={"/"+locale+"/community"}>{hub[locale]}</Link>
-        {(["jobs","housing","rides"] as const).map(key=><Link key={key} href={"/"+locale+"/community/"+key}>{boards[key].name[locale]}</Link>)}
-      </nav>
 
       <section className="page-section">
         <div className="container">

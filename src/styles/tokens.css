@@ -69,13 +69,14 @@
 
   /* Layout */
   --container-max: 1180px;
-  --header-height: 70px;
+  --main-nav-height: 70px;
+  --header-height: calc(var(--main-nav-height) + 46px);
   --bottom-nav-height: 66px;
 }
 
 @media (max-width: 640px) {
   :root {
-    --header-height: 62px;
+    --main-nav-height: 62px;
   }
 }
 

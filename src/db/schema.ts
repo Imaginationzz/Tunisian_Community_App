@@ -1,5 +1,6 @@
 import {
   pgTable,
+  jsonb,
   primaryKey,
   unique,
   text,
@@ -197,3 +198,35 @@ export const messages = pgTable("messages", {
   body: text("body").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, table => [index("messages_thread_idx").on(table.listingId, table.memberId, table.createdAt)]);
+
+export const communityPosts = pgTable("community_posts", {
+  id: text("id").primaryKey(),
+  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  board: text("board").notNull(),
+  category: text("category").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  location: text("location").notNull().default(""),
+  details: jsonb("details").$type<Record<string,string>>().notNull().default({}),
+  photos: text("photos").array().notNull().default([]),
+  status: text("status").notNull().default("pending"),
+  expiresAt: timestamp("expires_at", {withTimezone:true}),
+  createdAt: timestamp("created_at", {withTimezone:true}).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", {withTimezone:true}).notNull().defaultNow(),
+}, table => [
+  index("community_board_idx").on(table.board,table.status,table.createdAt),
+  index("community_author_idx").on(table.authorId),
+]);
+
+export const communityReplies = pgTable("community_replies", {
+  id: text("id").primaryKey(),
+  postId: text("post_id").notNull().references(() => communityPosts.id, { onDelete: "cascade" }),
+  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  // NULL is a public discussion comment. A private thread always has a non-owner participant.
+  participantId: text("participant_id").references(() => user.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", {withTimezone:true}).notNull().defaultNow(),
+}, table => [
+  index("community_thread_idx").on(table.postId,table.participantId,table.createdAt),
+  index("community_participant_idx").on(table.participantId),
+]);

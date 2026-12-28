@@ -2,6 +2,7 @@ import { roleFor } from "@/lib/roles";
 import { Inbox } from "@/components/CommunityUpdates";
 import { Conversations } from "@/components/Threads";
 import Link from "next/link";
+import { hub, text as boardText } from "@/lib/boards";
 import { CalendarPlus, Plus, User } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
 import { ListingCard } from "@/components/ListingCard";
@@ -181,6 +182,11 @@ export default async function AccountPage({
         )}
       </section>
 
+      <section>
+        <h2>{hub[locale]}</h2>
+        <Link className="btn btn-primary btn-sm" href={"/"+locale+"/community/manage"}>{boardText(locale)("My posts","منشوراتي","Mes publications")}</Link>{" "}
+        <Link className="btn btn-secondary btn-sm" href={"/"+locale+"/community/manage?view=inbox"}>{boardText(locale)("Private messages","رسائل خاصة","Messages privés")}</Link>
+      </section>
       <Conversations viewer={session.user.id} locale={locale}/>
       <Inbox userId={session.user.id} locale={locale} page={inboxPage}/>
       <section id="events" style={{ scrollMarginTop: "7rem" }}>

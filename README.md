@@ -178,3 +178,13 @@ listing. My Account links to conversations. Refresh to see replies.
 Selecting a recipient reserves the giveaway. Reopening clears the selection.
 Admins grant or remove community badges in Members. A badge reflects an admin
 decision, not proof of identity.
+
+## Phase 7 community boards
+
+Open `/{lang}/community` for jobs, housing, carpooling, local businesses, volunteering, students, travel and discussions. Arabic, English and French share the same posts. These boards are separate from free listings.
+
+Before deploying, apply `phase7-migration.sql` once per target Neon branch after the previous migrations. The script is safe to rerun. The boards reuse the existing authentication, admin IDs, notifications and Blob configuration. Account email delivery stays disabled.
+
+Members submit posts for review and can edit or close their own posts under Community → My posts. Edits return to review. Admins can publish directly and review submissions from Admin → Community. Public comments are limited to discussions. Private threads are shared only with the author and the corresponding member. The inbox lists active conversations. Departure times use the posting device's time zone for entry and Ottawa time for display. Expired trips leave public results automatically.
+
+Run `node --import tsx --test src/lib/board-validation.test.ts` to check board fields and upload URL rules.

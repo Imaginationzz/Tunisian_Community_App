@@ -177,7 +177,7 @@
   border-top: 1px solid var(--color-border);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1380px) {
   .nav,
   .desktopAuth {
     display: none;
@@ -188,6 +188,8 @@
   }
 
   .mobilePanelOpen {
+    max-height: 80dvh;
+    overflow-y: auto;
     display: block;
   }
 }

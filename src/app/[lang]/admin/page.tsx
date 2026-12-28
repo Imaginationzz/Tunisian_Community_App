@@ -3,6 +3,8 @@ import { reasons } from "@/lib/community";
 import { Publishing } from "./Publishing";
 import { Megaphone, Flag, Users, Gift, HandHeart, CalendarDays, CheckCircle, UserPlus, LayoutDashboard, ShieldCheck, ListFilter, EyeOff, Star, Search } from "lucide-react";
 import Link from "next/link";
+import { hub } from "@/lib/boards";
+import { communityPosts } from "@/db/schema";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { events, listings, reports, user } from "@/db/schema";
@@ -120,6 +122,7 @@ export default async function AdminPage({ params, searchParams }: {
         <strong><ShieldCheck size={21} />{t("Admin dashboard", "لوحة الإدارة")}</strong>
         <nav aria-label={t("Admin", "الإدارة")}>
           {tabs.map(([key, label, Icon]) => <Link key={key} href={url(key)} aria-current={key === tab ? "page" : undefined}><Icon size={19}/>{label}{key === "events" && waiting > 0 && <b>({waiting})</b>}{key === "reports" && pending > 0 && <b>({pending})</b>}</Link>)}
+          <Link href={"/"+lang+"/community/manage?view=admin&status=pending"}><ListFilter size={19}/>{hub[lang]} ({await db.$count(communityPosts,eq(communityPosts.status,"pending"))})</Link>
         </nav>
         <Link href={`/${lang}/account`}>{t("My account", "حسابي")}</Link>
       </aside>

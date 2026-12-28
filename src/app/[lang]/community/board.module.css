@@ -1,0 +1,21 @@
+.stack,.narrow,.card {display:flex;flex-direction:column;gap:1.25rem;overflow-wrap:anywhere}
+.narrow {max-width:48rem}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+.card {border:1px solid var(--color-border);border-radius:1.5rem;padding:clamp(1rem,3vw,1.8rem);background:var(--color-surface,white);gap:.85rem;min-width:0}
+.card svg,.card strong,.row a:not(:global(.btn)),.card a {color:var(--color-primary)}
+.card h2 {font-size:1.3rem}
+.card p {white-space:pre-wrap}
+.card small,.card dt {color:var(--color-text-muted)}
+.card dd {font-weight:600;margin:0}
+.card dl .row,.reply {border-top:1px solid var(--color-border);padding-block:.65rem}
+.grid .card:hover {border-color:var(--color-primary);box-shadow:0 6px 22px #11395712}
+.grid .card>img {width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:1rem}
+.grid .card>:empty {display:none}
+.row,.filters,.shortcuts {display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.shortcuts {justify-content:center;padding-block:1rem;color:var(--color-primary);font-weight:700;gap:1.5rem}
+.filters>* {flex:1 1 9rem;min-width:0}
+.card label {display:grid;gap:.35rem;font-weight:600}
+.filters input,.filters select,.card input:not([type=hidden]),.card select,.card textarea {padding:.75rem;border:1px solid var(--color-border);border-radius:.85rem;font:inherit;background:var(--color-surface,white);color:inherit;width:100%;min-width:0}
+.card textarea {resize:vertical}
+.card [role=alert] {color:#aa3322}
+@media(max-width:600px){.filters>*{flex-basis:100%}.shortcuts{gap:.75rem}.narrow h1{font-size:1.7rem}}

@@ -19,6 +19,7 @@ const areaKeys = [
   "glebe",
   "alta_vista",
   "gatineau",
+  "vanier", "gloucester", "riverside_south", "stittsville", "westboro", "hunt_club", "aylmer", "hull",
 ] as const;
 
 const conditionKeys = ["new", "gently_used", "well_loved", "any"] as const;
@@ -30,7 +31,8 @@ const listingFields = z.object({
   category: z.enum(categoryKeys),
   area: z.enum(areaKeys),
   condition: z.enum(conditionKeys).default("gently_used"),
-  contactInfo: z.string().trim().min(5).max(160),
+  contactInfo: z.string().trim().max(160).refine(v => !v || v.length >= 5).default(""),
+  photos: z.array(z.string().max(512).url().startsWith("https://")).max(5).default([]),
   imageUrl: z
     .string()
     .trim()

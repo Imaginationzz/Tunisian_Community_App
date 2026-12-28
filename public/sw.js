@@ -1,5 +1,5 @@
-const cacheName = "hometna-public-v1";
-const files = ["/offline/ar.html", "/offline/en.html", "/icon-192.png", "/icon-512.png"];
+const cacheName = "hometna-public-v2";
+const files = ["/offline/ar.html", "/offline/en.html", "/offline/fr.html", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
       url.pathname.startsWith("/api/") || request.headers.has("RSC")) return;
 
   if (request.mode === "navigate") {
-    const lang = /^\/(en|offline\/en)(\/|\.|$)/.test(url.pathname) ? "en" : "ar";
+    const lang = url.pathname.match(/^\/(?:offline\/)?(en|fr|ar)(?:\/|\.|$)/)?.[1] || "ar";
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(cacheName);
       return await cache.match("/offline/" + lang + ".html") || Response.error();

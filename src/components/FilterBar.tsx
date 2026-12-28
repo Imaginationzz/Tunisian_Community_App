@@ -63,6 +63,7 @@ export function FilterBar({ basePath, locale, dict, values }: FilterBarProps) {
       >
         <option value="all">{dict.board.allStatuses}</option>
         <option value="available">{dict.board.statusAvailable}</option>
+        <option value="reserved">{{ar:"محجوز", en:"Reserved", fr:"Réservé"}[locale]}</option>
         <option value="completed">{dict.board.statusCompleted}</option>
       </select>
 

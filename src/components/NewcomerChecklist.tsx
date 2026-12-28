@@ -82,10 +82,10 @@ export function NewcomerChecklist({ locale, dict }: NewcomerChecklistProps) {
         {NEWCOMER_GUIDES.map((section) => (
           <section key={section.id} className={styles.sectionCard}>
             <h2 className={styles.sectionTitle}>
-              {locale === "ar" ? section.titleAr : section.titleEn}
+              {locale === "ar" ? section.titleAr : locale === "fr" ? section.titleFr : section.titleEn}
             </h2>
             <p className={styles.sectionDesc}>
-              {locale === "ar" ? section.descAr : section.descEn}
+              {locale === "ar" ? section.descAr : locale === "fr" ? section.descFr : section.descEn}
             </p>
             <div className={styles.list}>
               {section.items.map((item) => {
@@ -103,11 +103,11 @@ export function NewcomerChecklist({ locale, dict }: NewcomerChecklistProps) {
                     />
                     <div className={styles.itemText}>
                       <div className={`${styles.itemTitle} ${isDone ? styles.itemTitleDone : ""}`}>
-                        {locale === "ar" ? item.ar : item.en}
+                        {locale === "ar" ? item.ar : locale === "fr" ? item.fr : item.en}
                       </div>
                       {(item.hintAr || item.hintEn) && (
                         <div className={styles.itemHint}>
-                          {locale === "ar" ? item.hintAr : item.hintEn}
+                          {locale === "ar" ? item.hintAr : locale === "fr" ? item.hintFr : item.hintEn}
                         </div>
                       )}
                       {item.url && (
@@ -118,7 +118,7 @@ export function NewcomerChecklist({ locale, dict }: NewcomerChecklistProps) {
                           className={styles.itemLink}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span>{locale === "ar" ? "الموقع الرسمي" : "Official website"}</span>
+                          <span>{locale === "ar" ? "الموقع الرسمي" : locale === "fr" ? "Site officiel" : "Official website"}</span>
                           <ExternalLink size={12} />
                         </a>
                       )}

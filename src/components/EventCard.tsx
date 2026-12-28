@@ -21,10 +21,10 @@ export function EventCard({ event, locale }: EventCardProps) {
   const content = (
     <>
       {!visible && <strong className="badge badge-warning">{event.status === "pending"
-        ? (locale === "ar" ? "قيد المراجعة" : "Pending review")
-        : event.status === "rejected" ? (locale === "ar" ? "مرفوضة" : "Rejected")
-        : (locale === "ar" ? "ملغاة" : "Cancelled")}</strong>}
-      {event.featured && <strong className="badge badge-primary">{locale === "ar" ? "مميزة" : "Featured"}</strong>}
+        ? (locale === "ar" ? "قيد المراجعة" : locale === "fr" ? "En attente" : "Pending review")
+        : event.status === "rejected" ? (locale === "ar" ? "مرفوضة" : locale === "fr" ? "Refusé" : "Rejected")
+        : (locale === "ar" ? "ملغاة" : locale === "fr" ? "Annulé" : "Cancelled")}</strong>}
+      {event.featured && <strong className="badge badge-primary">{locale === "ar" ? "مميزة" : locale === "fr" ? "En vedette" : "Featured"}</strong>}
       <div className={styles.header}>
         <div className={styles.dateTile}>
           <div className={styles.dateDay}>{day}</div>

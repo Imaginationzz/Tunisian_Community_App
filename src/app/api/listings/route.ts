@@ -54,6 +54,13 @@ export async function POST(request: Request) {
   const id = crypto.randomUUID();
   const data = parsed.data;
 
+  const photos = data.photos.length ? data.photos : data.imageUrl ? [data.imageUrl] : [];
+  if (photos.some(src => {
+    const url = new URL(src);
+    return url.protocol !== "https:" || !url.hostname.endsWith(".public.blob.vercel-storage.com")
+      || !url.pathname.startsWith(`/listings/${session.user.id}/`);
+  })) return NextResponse.json({ error: "Invalid listing photos" }, { status: 400 });
+
   await db.insert(listings).values({
     id,
     type: data.type,
@@ -63,7 +70,8 @@ export async function POST(request: Request) {
     area: data.area,
     condition: data.type === "request" ? "any" : data.condition,
     status: "available",
-    imageUrl: data.imageUrl ?? null,
+    photos,
+    imageUrl: photos[0] ?? null,
     contactInfo: data.contactInfo,
     userId: session.user.id,
   });

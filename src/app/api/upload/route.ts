@@ -9,7 +9,7 @@ const ALLOWED_TYPES = new Map<string, string>([
   ["image/webp", "webp"],
 ]);
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_BYTES = 4 * 1024 * 1024; // Leave space for multipart overhead.
 
 export async function POST(request: Request) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
   if (file.size > MAX_BYTES) {
     return NextResponse.json(
-      { error: "Image must be 5 MB or smaller." },
+      { error: "Image must be 4 MB or smaller." },
       { status: 400 }
     );
   }

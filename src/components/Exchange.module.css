@@ -1,0 +1,8 @@
+.form,.threads { display:grid; gap:.8rem; grid-template-columns:minmax(0,1fr); margin-block:1rem; }
+.threads { scroll-margin-top:7rem; overflow-wrap:anywhere; }
+.threads details { background:var(--color-bg); border-radius:1rem; padding:.85rem; }
+.threads summary { font-weight:700; color:var(--color-primary); cursor:pointer; }
+.threads a { color:var(--color-primary); }
+.bubble { background:white; padding:.65rem; margin-block:.6rem; border-radius:.7rem; white-space:pre-wrap; }
+.bubble[data-mine=true] { background:var(--color-primary-soft); }
+.bubble small { color:var(--color-text-muted); }

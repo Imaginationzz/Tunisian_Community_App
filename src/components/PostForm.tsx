@@ -34,31 +34,30 @@ export function PostForm({
   const [area, setArea] = useState("centretown");
   const [condition, setCondition] = useState("gently_used");
   const [contactInfo, setContactInfo] = useState("");
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length) return;
+    if (photos.length + files.length > 5 || files.some(f=>f.size>4*1024*1024)) {
+      setError(dict.post.fieldPhotoHint);
+      return;
+    }
     setError(null);
     setUploading(true);
-
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        setError(data.error || dict.post.uploadError);
-        setUploading(false);
-        return;
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("file",file);
+        const res = await fetch("/api/upload", { method:"POST", body:formData });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        setPhotos(current=>[...current,data.url]);
       }
-      setImageUrl(data.url);
     } catch {
       setError(dict.post.uploadError);
     } finally {
@@ -83,7 +82,7 @@ export function PostForm({
           area,
           condition: type === "request" ? "any" : condition,
           contactInfo,
-          imageUrl,
+          photos,
         }),
       });
       const data = await res.json();
@@ -164,7 +163,7 @@ export function PostForm({
 
         <div className="field">
           <label htmlFor="description" className="label">
-            {dict.post.fieldDescription}{type === "giveaway" && (locale === "ar" ? " (اختياري)" : " (optional)")}
+            {dict.post.fieldDescription}{type === "giveaway" && (locale === "ar" ? " (اختياري)" : locale === "fr" ? " (facultatif)" : " (optional)")}
           </label>
           <textarea
             id="description"
@@ -244,7 +243,6 @@ export function PostForm({
             <input
               id="contact"
               className="input"
-              required
               minLength={5}
               maxLength={160}
               placeholder={dict.post.fieldContactPlaceholder}
@@ -254,52 +252,26 @@ export function PostForm({
           </div>
         </div>
 
-        {type === "giveaway" && (
-          <div className="field">
-            <span className="label">{dict.post.fieldPhoto}</span>
-            <div className={styles.uploadBox}>
-              {imageUrl ? (
-                <>
-                  <div className={styles.previewWrap}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageUrl} alt="Preview" className={styles.previewImg} />
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-sm"
-                    onClick={() => setImageUrl(null)}
-                  >
-                    <Trash2 size={14} />
-                    <span>{dict.board.deleteBtn}</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <ImagePlus size={28} color="var(--color-primary)" />
-                  <span className="hint">{dict.post.fieldPhotoHint}</span>
-                  {blobConfigured ? (
-                    <label className="btn btn-secondary btn-sm">
-                      <span>{uploading ? dict.post.uploading : dict.post.fieldPhoto}</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="sr-only"
-                        disabled={uploading}
-                        onChange={handleFileChange}
-                      />
-                    </label>
-                  ) : (
-                    <span className="hint">
-                      {locale === "ar"
-                        ? "أضف متغيّر BLOB_READ_WRITE_TOKEN في Vercel لتفعيل رفع الصور."
-                        : "Add BLOB_READ_WRITE_TOKEN on Vercel to enable photo uploads."}
-                    </span>
-                  )}
-                </>
-              )}
+        <div className="field">
+          <span className="label">{dict.post.fieldPhoto} ({photos.length}/5)</span>
+          <div className={styles.uploadBox}>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+              {photos.map((src,i)=><div key={src}>
+                <img src={src} alt={String(i+1)} width={100} height={90} style={{objectFit:"cover",borderRadius:12}}/>
+                <button type="button" className="btn btn-secondary btn-sm" disabled={uploading}
+                  aria-label={dict.board.deleteBtn+" "+(i+1)} onClick={()=>setPhotos(photos.filter(url=>url!==src))}>
+                  <Trash2 size={16}/>
+                </button>
+              </div>)}
             </div>
+            <span className="hint">{dict.post.fieldPhotoHint}</span>
+            {blobConfigured && photos.length<5 && <label className="btn btn-secondary btn-sm">
+              <ImagePlus size={20}/>{uploading ? dict.post.uploading : dict.post.fieldPhoto}
+              <input multiple type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+                disabled={uploading || submitting} onChange={handleFileChange}/>
+            </label>}
           </div>
-        )}
+        </div>
 
         <button
           type="submit"

@@ -63,7 +63,7 @@ export function EventForm({ locale, dict }: EventFormProps) {
     <div className={styles.card}>
       <div className={styles.header}>
         <h1 className={styles.title}>{dict.events.newEventTitle}</h1>
-        <p className={styles.subtitle}>{locale === "ar" ? "تُراجع فعاليات الأعضاء قبل نشرها." : "Member submissions are reviewed before publication."}</p>
+        <p className={styles.subtitle}>{locale === "ar" ? "تُراجع فعاليات الأعضاء قبل نشرها." : locale === "fr" ? "Les propositions sont examinées avant publication." : "Member submissions are reviewed before publication."}</p>
       </div>
 
       {error && (

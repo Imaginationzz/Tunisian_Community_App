@@ -137,7 +137,7 @@ use Safari → Share → Add to Home Screen. The footer keeps installation help
 available after dismissing the banner. The manifest supplies the icon and
 launch colors on supported platforms. Installation needs no database migration.
 
-The worker is registered in production builds only. It caches two public
+The worker is registered in production builds only. It caches three public
 offline guide pages and two icons. On network failure a full navigation shows
 the read-only newcomers guide. Accounts, API responses, photos and live
 listings are never added to this cache. Change the cache version in public/sw.js
@@ -159,3 +159,22 @@ when updating the offline guide or icons.
 
 Push delivery runs after successful admin actions in batches of ten. Delivery
 is best effort. There is no external queue or retry service.
+
+## Phase 6
+
+Apply phase6-migration.sql after engagement-migration.sql on each existing
+database before deploying. The new tables store interest and conversations
+per listing. Removing the listing deletes its messages and interest records.
+Old listing photos continue to work.
+
+Choose a language in the header. French member pages use /fr. Admin tools,
+existing announcements and notification content fall back to English.
+Listing contact details are optional and public if supplied. Posts support
+up to five JPG, PNG or WebP files, each up to 4 MB. The first photo is the cover.
+
+Members can express interest or message the poster on a listing. Each thread
+is visible to its two participants. The latest 50 messages display on the
+listing. My Account links to conversations. Refresh to see replies.
+Selecting a recipient reserves the giveaway. Reopening clears the selection.
+Admins grant or remove community badges in Members. A badge reflects an admin
+decision, not proof of identity.

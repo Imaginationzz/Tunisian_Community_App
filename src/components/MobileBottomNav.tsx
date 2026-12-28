@@ -20,7 +20,7 @@ export function MobileBottomNav({ locale, dict }: MobileBottomNavProps) {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const shortLabels =
+  const shortLabels = locale === "fr" ? {home:"Accueil", giveaways:"Dons", requests:"Demandes", post:"Publier", events:"Agenda"} :
     locale === "ar"
       ? {
           home: "الرئيسية",

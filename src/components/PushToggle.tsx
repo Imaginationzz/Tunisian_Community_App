@@ -13,7 +13,7 @@ export function PushToggle({ locale, publicKey }: { locale: Locale; publicKey: s
   async function sync(sub: PushSubscription, method: string) {
     const response = await fetch("/api/push", {
       method, headers: { "Content-Type": "application/json", "x-hometna-push": "1" },
-      body: JSON.stringify({ ...sub.toJSON(), locale }),
+      body: JSON.stringify({ ...sub.toJSON(), locale: locale === "fr" ? "en" : locale }),
     });
     if (!response.ok) throw new Error();
     if (method === "PUT") return (await response.json()).enabled;
@@ -51,8 +51,8 @@ export function PushToggle({ locale, publicKey }: { locale: Locale; publicKey: s
 
   return <div>
     {reg && <button type="button" aria-pressed={enabled} disabled={busy} onClick={toggle}>
-      {enabled ? (ar ? "إيقاف إشعارات الهاتف" : "Turn off phone notifications")
-        : (ar ? "تفعيل إشعارات الهاتف" : "Enable phone notifications")}
+      {enabled ? (ar ? "إيقاف إشعارات الهاتف" : locale === "fr" ? "Désactiver les notifications" : "Turn off phone notifications")
+        : (ar ? "تفعيل إشعارات الهاتف" : locale === "fr" ? "Activer les notifications" : "Enable phone notifications")}
     </button>}
     {error && <p role="alert">{ar ? "تعذر تحديث الإشعارات. تحقق من الأذونات." : "Couldn’t update notifications. Check browser permissions."}</p>}
   </div>;

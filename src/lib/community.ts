@@ -6,10 +6,10 @@ export const profileSchema = z.object({
 });
 
 export const reasons = {
-  spam: { en: "Spam or advertising", ar: "إعلانات مزعجة" },
-  scam: { en: "Possible scam", ar: "اشتباه في احتيال" },
-  unsafe: { en: "Unsafe or offensive content", ar: "محتوى خطير أو مسيء" },
-  other: { en: "Other", ar: "سبب آخر" },
+  spam: { fr: "Publicité indésirable", en: "Spam or advertising", ar: "إعلانات مزعجة" },
+  scam: { fr: "Fraude possible", en: "Possible scam", ar: "اشتباه في احتيال" },
+  unsafe: { fr: "Contenu dangereux ou offensant", en: "Unsafe or offensive content", ar: "محتوى خطير أو مسيء" },
+  other: { fr: "Autre", en: "Other", ar: "سبب آخر" },
 };
 
 export const listingAction = z.discriminatedUnion("action", [

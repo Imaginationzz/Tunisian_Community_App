@@ -78,7 +78,7 @@ export default async function AdminPage({ params, searchParams }: {
     typeof query.owner === "string" && !overview && query.owner ? eq(listings.userId, query.owner) : undefined);
 
   const people = members ? await db.select({
-    id: user.id, name: user.name, email: user.email, joined: user.createdAt, suspended: user.suspended,
+    id: user.id, name: user.name, email: user.email, joined: user.createdAt, trusted: user.trusted, suspended: user.suspended,
     posts: db.$count(listings, eq(listings.userId, user.id)),
   }).from(user).where(memberWhere).orderBy(desc(user.createdAt), user.id)
     .limit(size + 1).offset((page - 1) * size) : [];
@@ -153,7 +153,7 @@ export default async function AdminPage({ params, searchParams }: {
             <article key={report.id} className={styles.row}>
               <div>
                 <small>{reportFilters.find(([key]) => key === report.status)?.[1]} · {date.format(report.date)}</small>
-                <h3>{reasons[report.reason as keyof typeof reasons]?.[lang] ?? report.reason}</h3>
+                <h3>{reasons[report.reason as keyof typeof reasons]?.[lang === "fr" ? "en" : lang] ?? report.reason}</h3>
                 {report.details && <p dir="auto">{report.details}</p>}
                 <small>{report.author} · </small>
                 {report.hidden ? <span>{report.title} · {t("Hidden", "مخفي")}</span> :
@@ -173,7 +173,7 @@ export default async function AdminPage({ params, searchParams }: {
                 <p dir="auto">{person.email}</p>
                 <small>{t("Joined", "انضم في")} {date.format(person.joined)} · <Link href={url("listings") + "&owner=" + encodeURIComponent(person.id)}>{t("Listings", "الإعلانات")} ({person.posts})</Link></small>
               </div>
-              {(!admin || person.suspended) && <Controls ar={ar} id={person.id} name={person.email} options={[person.suspended ? "reactivate" : "suspend"]}/>}
+              {(!admin || person.suspended) && <Controls ar={ar} id={person.id} name={person.email} options={person.suspended ? ["reactivate"] : [person.trusted ? "untrust" : "trust", "suspend"]}/>}
             </article>;
           })}
           {posts.slice(0, size).map(post => {

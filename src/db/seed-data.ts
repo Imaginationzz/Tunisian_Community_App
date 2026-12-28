@@ -10,6 +10,7 @@ export interface PublicListing {
   area: AreaKey;
   condition: ConditionKey;
   status: ListingStatus;
+  photos?: string[];
   imageUrl: string | null;
   contactInfo: string;
   userId: string;

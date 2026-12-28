@@ -41,7 +41,7 @@ export function AuthForm({
       ? `تعذّر الاتصال بخدمة الحسابات (${status}). حاول لاحقاً.`
       : `Account service unavailable (${status}). Try again later.`;
     if (status === 429) return ar ? "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً." : "Too many attempts. Wait before trying again.";
-    if (!isSignup && status === 401) return ar ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "Incorrect email or password.";
+    if (!isSignup && status === 401) return ar ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : locale === "fr" ? "Courriel ou mot de passe incorrect." : "Incorrect email or password.";
     return message || dict.errors.generic;
   }
 

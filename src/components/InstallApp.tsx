@@ -18,7 +18,7 @@ export function InstallApp({ locale }: { locale: Locale }) {
   const [hidden, setHidden] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const prompt = useRef<InstallEvent | null>(null);
-  const label = ar ? "تثبيت التطبيق" : "Install app";
+  const label = ar ? "تثبيت التطبيق" : locale === "fr" ? "Installer" : "Install app";
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
@@ -85,8 +85,10 @@ export function InstallApp({ locale }: { locale: Locale }) {
     <dialog ref={dialog} className={styles.modal} aria-labelledby="install-heading">
       <img src="/icon-192.png" width="56" height="56" alt=""/>
       <h2 id="install-heading">{label}</h2>
-      <p>{instructions}</p>
-      <button className="btn btn-primary btn-sm" onClick={() => dialog.current?.close()}>{ar ? "إغلاق" : "Close"}</button>
+      <p>{locale !== "fr" ? instructions : device === "ios"
+        ? "Dans Safari, touchez Partager, puis Sur l’écran d’accueil et Ajouter."
+        : "Dans le menu du navigateur, choisissez Installer ou Ajouter à l’écran d’accueil."}</p>
+      <button className="btn btn-primary btn-sm" onClick={() => dialog.current?.close()}>{ar ? "إغلاق" : locale === "fr" ? "Fermer" : "Close"}</button>
     </dialog>
   </>;
 }

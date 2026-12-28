@@ -15,65 +15,78 @@ export type AreaKey =
   | "nepean"
   | "glebe"
   | "alta_vista"
-  | "gatineau";
+  | "gatineau" | "vanier" | "gloucester" | "riverside_south" | "stittsville" | "westboro" | "hunt_club" | "aylmer" | "hull";
 
 export type ConditionKey = "new" | "gently_used" | "well_loved" | "any";
 export type ListingType = "giveaway" | "request";
 export type ListingStatus = "available" | "reserved" | "completed";
 export type EventCategory = "community" | "culture" | "workshop" | "family" | "sports";
 
-export const CATEGORIES: { key: CategoryKey; en: string; ar: string }[] = [
-  { key: "furniture", en: "Furniture", ar: "أثاث" },
-  { key: "winter_clothes", en: "Winter Clothes", ar: "ملابس شتوية" },
-  { key: "kids_baby", en: "Kids & Baby", ar: "أطفال ورضّع" },
-  { key: "kitchen", en: "Kitchen & Home", ar: "مطبخ ومنزل" },
-  { key: "electronics", en: "Electronics", ar: "إلكترونيات" },
-  { key: "books", en: "Books & Study", ar: "كتب ودراسة" },
-  { key: "other", en: "Other", ar: "أخرى" },
+export const CATEGORIES: { key: CategoryKey; fr: string; en: string; ar: string }[] = [
+  { key: "furniture", fr: "Meubles", en: "Furniture", ar: "أثاث" },
+  { key: "winter_clothes", fr: "Vêtements d’hiver", en: "Winter Clothes", ar: "ملابس شتوية" },
+  { key: "kids_baby", fr: "Enfants et bébés", en: "Kids & Baby", ar: "أطفال ورضّع" },
+  { key: "kitchen", fr: "Cuisine et maison", en: "Kitchen & Home", ar: "مطبخ ومنزل" },
+  { key: "electronics", fr: "Électronique", en: "Electronics", ar: "إلكترونيات" },
+  { key: "books", fr: "Livres et études", en: "Books & Study", ar: "كتب ودراسة" },
+  { key: "other", fr: "Autres", en: "Other", ar: "أخرى" },
 ];
 
-export const OTTAWA_AREAS: { key: AreaKey; en: string; ar: string }[] = [
-  { key: "centretown", en: "Downtown / Centretown", ar: "وسط المدينة" },
-  { key: "kanata", en: "Kanata", ar: "كاناتا" },
-  { key: "barrhaven", en: "Barrhaven", ar: "بارهافن" },
-  { key: "orleans", en: "Orleans", ar: "أورليانز" },
-  { key: "nepean", en: "Nepean / Algonquin", ar: "نيبيان" },
-  { key: "glebe", en: "The Glebe / Old Ottawa", ar: "غليب / أوتاوا القديمة" },
-  { key: "alta_vista", en: "Alta Vista / Billings", ar: "ألتا فيستا" },
-  { key: "gatineau", en: "Gatineau Side", ar: "غاتينو" },
+export const OTTAWA_AREAS: { key: AreaKey; fr: string; en: string; ar: string }[] = [
+  { key: "centretown", fr: "Centre-ville", en: "Downtown / Centretown", ar: "وسط المدينة" },
+  { key: "kanata", fr: "Kanata", en: "Kanata", ar: "كاناتا" },
+  { key: "barrhaven", fr: "Barrhaven", en: "Barrhaven", ar: "بارهافن" },
+  { key: "orleans", fr: "Orléans", en: "Orleans", ar: "أورليانز" },
+  { key: "nepean", fr: "Nepean", en: "Nepean / Algonquin", ar: "نيبيان" },
+  { key: "glebe", fr: "Le Glebe", en: "The Glebe / Old Ottawa", ar: "غليب / أوتاوا القديمة" },
+  { key: "alta_vista", fr: "Alta Vista", en: "Alta Vista / Billings", ar: "ألتا فيستا" },
+  {"key":"vanier","en":"Vanier","fr":"Vanier","ar":"فانييه"},
+  {"key":"gloucester","en":"Gloucester","fr":"Gloucester","ar":"غلوستر"},
+  {"key":"riverside_south","en":"Riverside South","fr":"Riverside South","ar":"ريفرسايد ساوث"},
+  {"key":"stittsville","en":"Stittsville","fr":"Stittsville","ar":"ستيتسفيل"},
+  {"key":"westboro","en":"Westboro","fr":"Westboro","ar":"ويستبورو"},
+  {"key":"hunt_club","en":"Hunt Club","fr":"Hunt Club","ar":"هانت كلوب"},
+  {"key":"aylmer","en":"Aylmer","fr":"Aylmer","ar":"أيلمر"},
+  {"key":"hull","en":"Hull","fr":"Hull","ar":"هال"},
+  { key: "gatineau", fr: "Gatineau", en: "Gatineau Side", ar: "غاتينو" },
 ];
 
-export const CONDITIONS: { key: ConditionKey; en: string; ar: string }[] = [
-  { key: "new", en: "Like New", ar: "شبه جديد" },
-  { key: "gently_used", en: "Gently Used", ar: "مستعمل بحالة جيدة" },
-  { key: "well_loved", en: "Well Used", ar: "مستعمل" },
+export const CONDITIONS: { key: ConditionKey; fr: string; en: string; ar: string }[] = [
+  { key: "new", fr: "Comme neuf", en: "Like New", ar: "شبه جديد" },
+  { key: "gently_used", fr: "Bon état", en: "Gently Used", ar: "مستعمل بحالة جيدة" },
+  { key: "well_loved", fr: "Usagé", en: "Well Used", ar: "مستعمل" },
 ];
 
-export const EVENT_CATEGORIES: { key: EventCategory; en: string; ar: string }[] = [
-  { key: "community", en: "Community Meetup", ar: "لقاء جالية" },
-  { key: "culture", en: "Culture & Heritage", ar: "ثقافة وتراث" },
-  { key: "workshop", en: "Workshop / Info Session", ar: "ورشة / جلسة إعلامية" },
-  { key: "family", en: "Family & Kids", ar: "عائلات وأطفال" },
-  { key: "sports", en: "Sports & Outdoors", ar: "رياضة وهواء طلق" },
+export const EVENT_CATEGORIES: { key: EventCategory; fr: string; en: string; ar: string }[] = [
+  { key: "community", fr: "Rencontre", en: "Community Meetup", ar: "لقاء جالية" },
+  { key: "culture", fr: "Culture et patrimoine", en: "Culture & Heritage", ar: "ثقافة وتراث" },
+  { key: "workshop", fr: "Atelier", en: "Workshop / Info Session", ar: "ورشة / جلسة إعلامية" },
+  { key: "family", fr: "Familles", en: "Family & Kids", ar: "عائلات وأطفال" },
+  { key: "sports", fr: "Sports", en: "Sports & Outdoors", ar: "رياضة وهواء طلق" },
 ];
 
-export function getCategoryLabel(key: string, locale: "ar" | "en"): string {
+export function getCategoryLabel(key: string, locale: "ar" | "en" | "fr"): string {
   return CATEGORIES.find((c) => c.key === key)?.[locale] ?? key;
 }
 
-export function getAreaLabel(key: string, locale: "ar" | "en"): string {
+export function getAreaLabel(key: string, locale: "ar" | "en" | "fr"): string {
   return OTTAWA_AREAS.find((a) => a.key === key)?.[locale] ?? key;
 }
 
-export function getConditionLabel(key: string, locale: "ar" | "en"): string {
+export function getConditionLabel(key: string, locale: "ar" | "en" | "fr"): string {
   return CONDITIONS.find((c) => c.key === key)?.[locale] ?? key;
 }
 
-export function getEventCategoryLabel(key: string, locale: "ar" | "en"): string {
+export function getEventCategoryLabel(key: string, locale: "ar" | "en" | "fr"): string {
   return EVENT_CATEGORIES.find((c) => c.key === key)?.[locale] ?? key;
 }
 
-export function getStatusLabel(status: string, type: ListingType, locale: "ar" | "en"): string {
+export function getStatusLabel(status: string, type: ListingType, locale: "ar" | "en" | "fr"): string {
+  if (locale === "fr") {
+    if (status === "reserved") return "Réservé";
+    if (type === "request") return status === "available" ? "Demande ouverte" : "Satisfaite";
+    return status === "available" ? "Disponible" : "Donné";
+  }
   if (status === "available") {
     if (type === "request") return locale === "ar" ? "طلب مفتوح" : "Open Request";
     return locale === "ar" ? "متاح مجاناً" : "Available";

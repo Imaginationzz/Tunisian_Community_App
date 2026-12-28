@@ -25,7 +25,7 @@ export interface ListingFilters {
   limit?: number;
 }
 
-function mapListingRow(row: {
+export function mapListingRow(row: {
   id: string;
   type: string;
   title: string;
@@ -35,6 +35,7 @@ function mapListingRow(row: {
   condition: string;
   status: string;
   featured?: boolean;
+  photos?: string[];
   imageUrl: string | null;
   contactInfo: string;
   userId: string;
@@ -51,6 +52,7 @@ function mapListingRow(row: {
     condition: row.condition as ConditionKey,
     status: row.status as ListingStatus,
     featured: row.featured && row.status === "available",
+    photos: row.photos,
     imageUrl: row.imageUrl,
     contactInfo: row.contactInfo,
     userId: row.userId,
@@ -177,6 +179,7 @@ export async function getListingById(id: string): Promise<{
   const db = getDb();
   const [row] = await db
     .select({
+      photos: listings.photos,
       id: listings.id,
       type: listings.type,
       title: listings.title,

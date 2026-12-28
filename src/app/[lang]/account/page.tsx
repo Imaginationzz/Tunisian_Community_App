@@ -1,5 +1,6 @@
 import { roleFor } from "@/lib/roles";
 import { Inbox } from "@/components/CommunityUpdates";
+import { Conversations } from "@/components/Threads";
 import Link from "next/link";
 import { CalendarPlus, Plus, User } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
@@ -128,16 +129,17 @@ export default async function AccountPage({
           </Link>
           {roleFor(session.user.id) === "admin" && (
             <Link href={`/${locale}/admin`} className="btn btn-primary btn-sm">
-              {locale === "ar" ? "لوحة الإدارة" : "Admin dashboard"}
+              {locale === "ar" ? "لوحة الإدارة" : locale === "fr" ? "Administration" : "Admin dashboard"}
             </Link>
           )}
+          <Link className="btn btn-secondary btn-sm" href={`/${locale}/members/${session.user.id}`}>{{ar:"ملفي العام",en:"Public profile",fr:"Profil public"}[locale]}</Link>
           <SignOutButton label={dict.nav.logout} redirectTo={`/${locale}`} />
         </div>
       </div>
 
       <section style={{ marginBottom: "var(--space-10)" }}>
         <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>
-          {locale === "ar" ? "المفضلة" : "Favorites"} ({saved.length})
+          {locale === "ar" ? "المفضلة" : locale === "fr" ? "Favoris" : "Favorites"} ({saved.length})
         </h2>
         {!community ? <p role="status">{locale === "ar"
           ? "الملف الشخصي والمفضلة غير متاحين مؤقتاً."
@@ -146,7 +148,7 @@ export default async function AccountPage({
             <ListingCard item={item} locale={locale}/>
             <ListingTools locale={locale} id={item.id} saved compact/>
           </div>)}
-        </div> : <p>{locale === "ar" ? "احفظ إعلاناً من صفحة التفاصيل ليظهر هنا." : "Save a listing from its details page to see it here."}</p>}
+        </div> : <p>{locale === "ar" ? "احفظ إعلاناً من صفحة التفاصيل ليظهر هنا." : locale === "fr" ? "Ajoutez une annonce à vos favoris pour la retrouver ici." : "Save a listing from its details page to see it here."}</p>}
       </section>
 
       <section style={{ marginBottom: "var(--space-10)" }}>
@@ -179,6 +181,7 @@ export default async function AccountPage({
         )}
       </section>
 
+      <Conversations viewer={session.user.id} locale={locale}/>
       <Inbox userId={session.user.id} locale={locale} page={inboxPage}/>
       <section id="events" style={{ scrollMarginTop: "7rem" }}>
         <h2 className="section-title" style={{ marginBottom: "var(--space-4)" }}>

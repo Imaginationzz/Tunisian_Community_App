@@ -153,3 +153,10 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+
+.gallery { width:100%; min-width:0; touch-action:pan-y; }
+.gallery > img { aspect-ratio:16/9; height:auto; object-fit:contain; display:block; }
+.gallery div { display:flex; justify-content:center; gap:.35rem; padding:.5rem; }
+.gallery button { border:2px solid transparent; border-radius:.6rem; padding:2px; background:white; cursor:pointer; }
+.gallery button[aria-pressed=true] { border-color:var(--color-primary); }
+.gallery button img { display:block; border-radius:.4rem; width:clamp(32px,12vw,65px); height:48px; object-fit:cover; }

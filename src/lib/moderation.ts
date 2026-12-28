@@ -3,7 +3,7 @@ import { z } from "zod";
 import { roleFor } from "./roles";
 import { giveawayEdit, requestEdit } from "./validation";
 
-export const actions = ["suspend", "reactivate", "hide", "restore", "feature", "unfeature", "edit", "remove", "resolve", "dismiss"] as const;
+export const actions = ["suspend", "reactivate", "hide", "restore", "feature", "unfeature", "edit", "remove", "resolve", "dismiss", "trust", "untrust"] as const;
 export type Action = typeof actions[number];
 
 const target = z.string().trim().min(1).max(255);
@@ -18,6 +18,11 @@ export function moderationStatement(actor: string | undefined, data: FormData) {
   const { action, id } = parsed.data;
   let change;
   switch (action) {
+    case "trust":
+    case "untrust":
+      change = sql`UPDATE public."user" SET trusted=${action === "trust"}, updated_at=now()
+        WHERE id=${id} AND NOT suspended AND trusted<>${action === "trust"}`;
+      break;
     case "suspend":
     case "reactivate": {
       const suspend = action === "suspend";
@@ -66,9 +71,11 @@ export function moderationStatement(actor: string | undefined, data: FormData) {
     DELETE FROM public.session WHERE user_id IN (SELECT id FROM changed)
   )` : sql.empty();
   const report = action === "resolve" || action === "dismiss";
-  const member = action === "suspend" || action === "reactivate";
+  const member = action === "trust" || action === "untrust" || action === "suspend" || action === "reactivate";
   const recipient = member ? sql`id` : report ? sql`reporter_id` : sql`user_id`;
   const message = {
+    trust: ["Trusted member badge granted", "تم منحك شارة عضو موثوق"],
+    untrust: ["Trusted member badge removed", "تمت إزالة شارة العضو الموثوق"],
     resolve: ["Your report was resolved", "تمت معالجة بلاغك"],
     dismiss: ["Your report was dismissed", "تم رفض بلاغك"],
     edit: ["An admin edited your listing", "عدّلت الإدارة إعلانك"],

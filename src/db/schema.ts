@@ -25,6 +25,7 @@ export const authUserColumns = () => ({
 
 export const user = pgTable("user", {
   ...authUserColumns(),
+  trusted: boolean("trusted").notNull().default(false),
   avatar: text("avatar"),
   bio: text("bio").notNull().default(""),
 });
@@ -87,6 +88,8 @@ export const listings = pgTable(
     hidden: boolean("hidden").notNull().default(false),
     featured: boolean("featured").notNull().default(false),
     imageUrl: text("image_url"),
+    photos: text("photos").array().notNull().default([]),
+    recipientId: text("recipient_id").references(() => user.id, { onDelete: "set null" }),
     contactInfo: text("contact_info").notNull(),
     userId: text("user_id")
       .notNull()
@@ -179,3 +182,18 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   p256dh: text("p256dh").notNull(),
   locale: text("locale").notNull(),
 });
+
+export const interests = pgTable("interests", {
+  listingId: text("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+  memberId: text("member_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, table => [primaryKey({ columns: [table.listingId, table.memberId] })]);
+
+export const messages = pgTable("messages", {
+  id: text("id").primaryKey(),
+  listingId: text("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+  memberId: text("member_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  fromOwner: boolean("from_owner").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, table => [index("messages_thread_idx").on(table.listingId, table.memberId, table.createdAt)]);

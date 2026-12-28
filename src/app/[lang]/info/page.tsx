@@ -38,10 +38,10 @@ export default async function InfoPage({
           {OFFICIAL_CONTACTS.map((contact) => (
             <article key={contact.titleEn} className={styles.card}>
               <h3 className={styles.cardTitle}>
-                {locale === "ar" ? contact.titleAr : contact.titleEn}
+                {locale === "ar" ? contact.titleAr : locale === "fr" ? contact.titleFr : contact.titleEn}
               </h3>
               <p className={styles.cardText}>
-                {locale === "ar" ? contact.detailAr : contact.detailEn}
+                {locale === "ar" ? contact.detailAr : locale === "fr" ? contact.detailFr : contact.detailEn}
               </p>
               <div className={styles.meta}>
                 {contact.phone && (
@@ -66,7 +66,7 @@ export default async function InfoPage({
                   rel="noopener noreferrer"
                   className={styles.extLink}
                 >
-                  <span>{locale === "ar" ? "زيارة الموقع" : "Visit website"}</span>
+                  <span>{locale === "ar" ? "زيارة الموقع" : locale === "fr" ? "Accéder au site" : "Visit website"}</span>
                   <ExternalLink size={14} />
                 </a>
               )}
@@ -84,15 +84,15 @@ export default async function InfoPage({
           {LOCAL_SPOTS.map((spot) => (
             <article key={spot.name} className={styles.card}>
               <span className="badge badge-primary" style={{ alignSelf: "flex-start" }}>
-                {locale === "ar" ? spot.typeAr : spot.typeEn}
+                {locale === "ar" ? spot.typeAr : locale === "fr" ? spot.typeFr : spot.typeEn}
               </span>
               <h3 className={styles.cardTitle}>{spot.name}</h3>
               <p className={styles.cardText}>
-                {locale === "ar" ? spot.noteAr : spot.noteEn}
+                {locale === "ar" ? spot.noteAr : locale === "fr" ? spot.noteFr : spot.noteEn}
               </p>
               <div className="hint" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                 <MapPin size={14} />
-                <span>{locale === "ar" ? spot.areaAr : spot.areaEn}</span>
+                <span>{locale === "ar" ? spot.areaAr : locale === "fr" ? spot.areaFr : spot.areaEn}</span>
               </div>
             </article>
           ))}
@@ -112,7 +112,7 @@ export default async function InfoPage({
               rel="noopener noreferrer"
               className={styles.linkCard}
             >
-              <span>{locale === "ar" ? link.titleAr : link.titleEn}</span>
+              <span>{locale === "ar" ? link.titleAr : locale === "fr" ? link.titleFr : link.titleEn}</span>
               <ExternalLink size={16} />
             </a>
           ))}

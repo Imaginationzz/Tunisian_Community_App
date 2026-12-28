@@ -46,7 +46,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   const updated = await db
     .update(listings)
-    .set({ status: parsed.data.status, ...(parsed.data.status !== "available" && { featured: false }), updatedAt: new Date() })
+    .set({ status: parsed.data.status, ...(parsed.data.status === "available" && { recipientId: null }), ...(parsed.data.status !== "available" && { featured: false }), updatedAt: new Date() })
     .where(and(eq(listings.id, id), eq(listings.userId, session.user.id), eq(listings.hidden, false)))
     .returning({ id: listings.id, status: listings.status });
 

@@ -16,8 +16,8 @@ export async function Announcements({ locale }: { locale: Locale }) {
     .orderBy(desc(announcements.createdAt));
   if (!rows.length) return null;
   return <aside className={`container ${styles.banner}`}>
-    <h2><Megaphone size={19}/>{locale === "ar" ? "تنبيهات المجتمع" : "Community announcements"}</h2>
-    {rows.map(row => <p key={row.id} dir="auto">{row[locale]}</p>)}
+    <h2><Megaphone size={19}/>{locale === "ar" ? "تنبيهات المجتمع" : locale === "fr" ? "Annonces communautaires" : "Community announcements"}</h2>
+    {rows.map(row => <p key={row.id} dir="auto">{row[locale === "fr" ? "en" : locale]}</p>)}
   </aside>;
 }
 
@@ -32,20 +32,20 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
     <header>
       <h2><Bell size={21}/>{ar ? "الإشعارات" : "Notifications"}</h2>
       {!!rows.length && <form action={markRead}>
-        <button name="id" value="all">{ar ? "تحديد الكل كمقروء" : "Mark all as read"}</button>
+        <button name="id" value="all">{ar ? "تحديد الكل كمقروء" : locale === "fr" ? "Tout marquer comme lu" : "Mark all as read"}</button>
       </form>}
     </header>
     {publicKey && <PushToggle locale={locale} publicKey={publicKey}/>}
-    {!rows.length && <p>{ar ? "لا توجد إشعارات." : "No notifications yet."}</p>}
+    {!rows.length && <p>{ar ? "لا توجد إشعارات." : locale === "fr" ? "Aucune notification." : "No notifications yet."}</p>}
     {rows.slice(0,size).map(row => <article key={row.id} data-unread={!row.seen}>
-      <div><p dir="auto">{row[locale]}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>
+      <div><p dir="auto">{row[locale === "fr" ? "en" : locale]}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>
       {!row.seen && <form action={markRead}>
-        <button name="id" value={row.id}>{ar ? "تمت القراءة" : "Mark as read"}</button>
+        <button name="id" value={row.id}>{ar ? "تمت القراءة" : locale === "fr" ? "Marquer comme lu" : "Mark as read"}</button>
       </form>}
     </article>)}
     <footer>
-      {page > 1 && <Link href={href(page-1)}>{ar ? "السابق" : "Previous"}</Link>}
-      {rows.length > size && <Link href={href(page+1)}>{ar ? "التالي" : "Next"}</Link>}
+      {page > 1 && <Link href={href(page-1)}>{ar ? "السابق" : locale === "fr" ? "Précédent" : "Previous"}</Link>}
+      {rows.length > size && <Link href={href(page+1)}>{ar ? "التالي" : locale === "fr" ? "Suivant" : "Next"}</Link>}
     </footer>
   </section>;
 }

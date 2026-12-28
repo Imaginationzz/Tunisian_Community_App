@@ -21,10 +21,7 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  const otherLocale: Locale = locale === "ar" ? "en" : "ar";
-  const switchedPath = pathname.startsWith(`/${locale}`)
-    ? pathname.replace(`/${locale}`, `/${otherLocale}`)
-    : `/${otherLocale}`;
+  const languages = {ar:"العربية", en:"English", fr:"Français"};
 
   const links = [
     { href: `/${locale}`, label: dict.nav.home, exact: true },
@@ -79,10 +76,13 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
             aria-label={`${locale === "ar" ? "إشعارات غير مقروءة" : "Unread notifications"} (${unread})`}>
             <Bell size={19}/>{unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}
           </Link>}
-          <Link href={switchedPath} className={styles.langBtn} hrefLang={otherLocale}>
-            <Globe size={14} />
-            <span>{dict.nav.switchLang}</span>
-          </Link>
+          <label className={styles.langBtn}>
+            <Globe size={14}/>
+            <select aria-label="Language / Langue / اللغة" value={locale} style={{background:"transparent",border:0,color:"inherit",font:"inherit",maxWidth:"5.4rem"}}
+              onChange={e=>router.push("/"+e.target.value+pathname.slice(3)+location.search+location.hash)}>
+              {Object.entries(languages).map(([code,label])=><option key={code} value={code}>{label}</option>)}
+            </select>
+          </label>
 
           <div className={styles.desktopAuth}>
             <Link href={`/${locale}/post`} className="btn btn-accent btn-sm">

@@ -1,4 +1,6 @@
 import { ListingMemberPanel } from "./ListingMemberPanel";
+import { Threads } from "./Threads";
+import { Gallery } from "./Gallery";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -70,7 +72,7 @@ export function ListingDetailView({
           <div className={`${styles.media} ${isRequest && !item.imageUrl ? styles.mediaRequest : ""}`}>
             {item.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.imageUrl} alt={item.title} className={styles.image} />
+              <Gallery title={item.title} locale={locale} photos={item.photos?.length ? item.photos : [item.imageUrl]}/>
             ) : isRequest ? (
               <HandHeart size={48} strokeWidth={1.5} color="var(--color-accent)" opacity={0.6} />
             ) : (
@@ -124,12 +126,12 @@ export function ListingDetailView({
                 <User size={14} />
                 {dict.board.postedBy}
               </span>
-              <span className={styles.detailValue}>{item.authorName}</span>
+              <Link href={`/${locale}/members/${encodeURIComponent(item.userId)}`} className={styles.detailValue}>{item.authorName}</Link>
             </div>
 
             <div className={styles.detailRow} style={{ borderBottom: "none", paddingBottom: 0 }}>
               <span className={styles.detailLabel}>
-                {locale === "ar" ? "تاريخ النشر" : "Posted"}
+                {locale === "ar" ? "تاريخ النشر" : locale === "fr" ? "Publié le" : "Posted"}
               </span>
               <span className={styles.detailValue}>
                 {formatDate(item.createdAt, locale)}
@@ -138,7 +140,8 @@ export function ListingDetailView({
           </div>
 
           <ListingMemberPanel id={item.id} viewer={viewer} owner={item.userId} locale={locale}/>
-          <div className={styles.contactBox}>
+          {viewer && <Threads listing={item.id} viewer={viewer} locale={locale}/>}
+          {item.contactInfo && <div className={styles.contactBox}>
             <div style={{ fontWeight: 700, fontSize: "var(--text-sm)" }}>
               {dict.board.contactTitle}
             </div>
@@ -164,12 +167,12 @@ export function ListingDetailView({
               <ShieldCheck size={15} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{dict.board.contactSafety}</span>
             </div>
-          </div>
+          </div>}
 
           {isOwner && (
             <div className={styles.ownerPanel}>
               <div style={{ fontWeight: 700, fontSize: "var(--text-sm)" }}>
-                {locale === "ar" ? "إدارة إعلانك" : "Manage your listing"}
+                {locale === "ar" ? "إدارة إعلانك" : locale === "fr" ? "Gérer votre annonce" : "Manage your listing"}
               </div>
               <ListingOwnerActions
                 id={item.id}

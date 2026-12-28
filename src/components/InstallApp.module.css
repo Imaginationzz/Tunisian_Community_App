@@ -1,0 +1,10 @@
+.trigger, .close { border: 0; background: transparent; cursor: pointer; font: inherit; color: inherit; display: inline-flex; align-items: center; gap: .45rem; }
+.trigger { margin-block: 1rem; text-decoration: underline; text-underline-offset: .25rem; }
+.banner { position: fixed; z-index: 44; bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + .75rem); left: 50%; transform: translateX(-50%); width: min(94vw, 25rem); display: flex; align-items: center; justify-content: space-between; gap: .4rem; background: white; color: var(--color-text); border-radius: 1.25rem; padding: .75rem; border: 1px solid var(--color-border); box-shadow: 0 5px 30px #1234; }
+.banner img, .modal img { border-radius: 24%; }
+.close { min-height: 40px; padding: .3rem; }
+.modal { margin: auto; width: min(90vw, 24rem); border: 0; border-radius: 1.4rem; padding: 1.5rem; color: var(--color-text); }
+.modal::backdrop { background: #081e35a8; }
+.modal p { margin-block: 1rem; }
+@media (max-width: 350px) { .banner strong { display: none; } }
+@media (display-mode: standalone) { .trigger, .banner { display: none; } }

@@ -129,3 +129,33 @@ Drizzle schema include these tables and columns.
 - The bell links to the notification inbox. Notifications cover announcements,
   event decisions, listing moderation and report outcomes. Members can mark
   individual messages or the entire inbox as read. Refresh to see new notices.
+
+## Phone installation and offline access
+
+Deploy with HTTPS. Open the homepage on Android and tap Install app. On iPhone,
+use Safari → Share → Add to Home Screen. The footer keeps installation help
+available after dismissing the banner. The manifest supplies the icon and
+launch colors on supported platforms. Installation needs no database migration.
+
+The worker is registered in production builds only. It caches two public
+offline guide pages and two icons. On network failure a full navigation shows
+the read-only newcomers guide. Accounts, API responses, photos and live
+listings are never added to this cache. Change the cache version in public/sw.js
+when updating the offline guide or icons.
+
+### Optional phone alerts
+
+1. Run push-migration.sql on the appropriate Neon branch before enabling alerts.
+2. Generate a stable key pair with npx web-push generate-vapid-keys in a private
+   terminal. Store VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (a
+   contact URL or mailto address) as environment variables. Keep the private key
+   server-side. Keep the same pair across deployments for existing subscriptions.
+3. Redeploy. Under My Account → Notifications tap Enable phone notifications.
+   On iOS 16.4 or later, launch from the Home Screen first. Each device opts
+   in separately. Signing out disconnects that browser from alerts.
+4. Test with a new announcement or a change to an event you organized. Push
+   messages only announce an inbox update. Tapping opens the inbox. In-app
+   notifications continue to work without push keys.
+
+Push delivery runs after successful admin actions in batches of ten. Delivery
+is best effort. There is no external queue or retry service.

@@ -171,3 +171,11 @@ export const notifications = pgTable("notifications", {
   announcementId: text("announcement_id").references(() => announcements.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, table => [index("notifications_user_idx").on(table.userId, table.createdAt)]);
+
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  auth: text("auth").notNull(),
+  p256dh: text("p256dh").notNull(),
+  locale: text("locale").notNull(),
+});

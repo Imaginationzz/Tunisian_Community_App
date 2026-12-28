@@ -1,6 +1,8 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
+import { after } from "next/server";
+import { pushKey, sendUpdates } from "./push";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { notifications } from "@/db/schema";
@@ -13,6 +15,12 @@ export async function manageCommunity(form: FormData) {
   if (!statement) return false;
   const result = await getDb().execute(statement);
   if (!result.rows.length) return false;
+  const action = form.get("action");
+  const id = form.get("id");
+  if (pushKey() && action !== "withdraw" && (action === "publish" || typeof id === "string")) {
+    const eventId = action === "publish" ? undefined : String(id);
+    after(() => sendUpdates(eventId).catch(() => console.warn("Push unavailable")));
+  }
   revalidatePath("/[lang]", "layout");
   return true;
 }

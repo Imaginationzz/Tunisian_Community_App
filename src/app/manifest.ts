@@ -6,7 +6,14 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "أوتوا حومتنا",
     description:
       "Tunisian community app in Ottawa for free giveaways, looking-for requests, events, and newcomer guides.",
-    start_url: "/ar",
+    id: "/",
+    start_url: "/",
+    scope: "/",
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
     display: "standalone",
     background_color: "#faf7f2",
     theme_color: "#10507f",

@@ -40,6 +40,9 @@ export async function generateMetadata({
       template: `%s | ${dict.brand.name}`,
     },
     description: dict.home.heroSubtitle,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, title: "Hometna Ottawa", statusBarStyle: "default" },
+    icons: { apple: [{ url: "/icon-180.png", sizes: "180x180" }] },
   };
 }
 

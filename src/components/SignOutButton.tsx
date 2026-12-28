@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { signOut } from "@/lib/auth-client";
 
 export function SignOutButton({ label, redirectTo }: { label: string; redirectTo: string }) {
   const router = useRouter();
 
   async function handleSignOut() {
-    await authClient.signOut();
+    await signOut();
     router.push(redirectTo);
     router.refresh();
   }

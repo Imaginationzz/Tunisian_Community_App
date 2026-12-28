@@ -1,3 +1,5 @@
+import { pushKey } from "@/lib/push";
+import { PushToggle } from "./PushToggle";
 import Link from "next/link";
 import { Bell, Megaphone } from "lucide-react";
 import { desc } from "drizzle-orm";
@@ -21,6 +23,7 @@ export async function Announcements({ locale }: { locale: Locale }) {
 
 export async function Inbox({ userId, locale, page }: { userId: string; locale: Locale; page: number }) {
   const ar = locale === "ar";
+  const publicKey = pushKey();
   const size = 8;
   const rows = await getDb().select().from(notifications).where(inboxFor(userId))
     .orderBy(desc(notifications.createdAt), notifications.id).limit(size + 1).offset((page - 1) * size);
@@ -32,6 +35,7 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
         <button name="id" value="all">{ar ? "تحديد الكل كمقروء" : "Mark all as read"}</button>
       </form>}
     </header>
+    {publicKey && <PushToggle locale={locale} publicKey={publicKey}/>}
     {!rows.length && <p>{ar ? "لا توجد إشعارات." : "No notifications yet."}</p>}
     {rows.slice(0,size).map(row => <article key={row.id} data-unread={!row.seen}>
       <div><p dir="auto">{row[locale]}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>

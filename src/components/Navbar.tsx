@@ -6,7 +6,7 @@ import { Bell, Globe, Home, Menu, Plus, User, X } from "lucide-react";
 import { useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { authClient } from "@/lib/auth-client";
+import { signOut } from "@/lib/auth-client";
 import styles from "./Navbar.module.css";
 
 interface NavbarProps {
@@ -41,7 +41,7 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
   }
 
   async function handleLogout() {
-    await authClient.signOut();
+    await signOut();
     setOpen(false);
     router.refresh();
   }

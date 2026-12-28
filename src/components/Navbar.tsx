@@ -35,6 +35,7 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
 
   const community = `/${locale}/community`;
   const shortcuts = [
+    { href: `/${locale}`, label: { en: "Main", ar: "الرئيسية", fr: "Accueil" }[locale] },
     { href: community, label: hub[locale] },
     ...(["jobs", "housing", "rides"] as const).map(key => ({
       href: `${community}/${key}`,
@@ -133,7 +134,7 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
           <Link
             key={href}
             href={href}
-            aria-current={isActive(href, href === community) ? "location" : undefined}
+            aria-current={isActive(href, href === community || href === `/${locale}`) ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
             {label}

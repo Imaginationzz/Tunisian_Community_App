@@ -69,14 +69,14 @@
 
   /* Layout */
   --container-max: 1180px;
-  --main-nav-height: 70px;
-  --header-height: calc(var(--main-nav-height) + 46px);
+  --main-nav-height: 84px;
+  --header-height: calc(var(--main-nav-height) + var(--shortcut-height, 58px));
   --bottom-nav-height: 66px;
 }
 
 @media (max-width: 640px) {
   :root {
-    --main-nav-height: 62px;
+    --main-nav-height: 68px;
   }
 }
 
@@ -87,3 +87,6 @@ html[lang="ar"] {
 html[lang="en"] {
   --font-sans: var(--font-en);
 }
+
+@media (max-width: 850px) { :root { --shortcut-height: 66px; } }
+@media (max-width: 540px) { :root { --shortcut-height: 105px; } }

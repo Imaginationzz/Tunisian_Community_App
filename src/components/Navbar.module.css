@@ -17,51 +17,16 @@
 }
 
 .brand {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-weight: 800;
-  font-size: 1.08rem;
-  color: var(--color-primary);
-  flex-shrink: 0;
-}
-
-.logoMark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--color-primary), #1971a8);
-  color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-xs);
-  position: relative;
-  overflow: hidden;
+  flex: none;
+  height: 100%;
+  width: calc(var(--main-nav-height) * 1.45);
 }
-
-.logoDot {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-  bottom: 5px;
-  inset-inline-end: 5px;
-  border: 2px solid #fff;
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.brandSub {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
+.brand img { display:block; width:100%; height:auto; border-radius:.6rem; }
+.header :is(a, button, select):focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .nav {
@@ -141,24 +106,39 @@
 .shortcuts {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  column-gap: clamp(.65rem, 3vw, 2rem);
-  padding-inline: .4rem;
+  gap: clamp(.25rem, 1.1vw, 1.1rem);
+  padding: 6px .5rem;
   border-top: 1px solid var(--color-border);
-  color: var(--color-primary);
-  font-size: clamp(.8rem, 3.5vw, 1rem);
-  font-weight: 700;
+  background: var(--color-surface);
 }
 
 .shortcuts a {
   display: flex;
+  justify-content: center;
   align-items: center;
+  gap: .5rem;
+  padding: .35rem clamp(.55rem, 1.2vw, 1.1rem);
   min-height: 44px;
+  border-radius: .8rem;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--color-primary);
+  transition: background-color .15s, color .15s;
 }
+.shortcuts svg { flex: none; }
+.shortcuts a:hover { background: var(--color-primary-soft); }
+.shortcuts a[aria-current] { background: var(--color-primary); color: white; }
 
-.shortcuts a:hover,
-.shortcuts a[aria-current] {
-  box-shadow: inset 0 -3px var(--color-accent);
+@media (max-width: 850px) {
+  .shortcuts { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.2rem; }
+  .shortcuts a { flex-direction:column; gap:.2rem; padding:.2rem; font-size:.8rem; }
+}
+@media (max-width: 540px) {
+  .shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .shortcuts a { flex-direction:row; gap:.32rem; font-size:clamp(.75rem,3.4vw,.875rem); }
+  .shortcuts svg { width:16px; }
 }
 
 .mobilePanel {
@@ -219,7 +199,7 @@
 .desktopAuth span { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 1380px) {
-  .navLink { padding-inline: .36rem; font-size: .84rem; }
+  .navLink { padding-inline: .5rem; font-size: .92rem; }
   .desktopAuth a { padding-inline: .65rem; }
   .actions { gap: .35rem; }
 }
@@ -241,20 +221,6 @@
 }
 
 @media (max-width: 480px) {
-  .brand {
-    gap: var(--space-2);
-    font-size: 0.98rem;
-  }
-
-  .logoMark {
-    width: 32px;
-    height: 32px;
-  }
-
-  .brandSub {
-    display: none;
-  }
-
   .langBtn {
     min-height: 40px;
     padding: 0.4rem 0.65rem;
@@ -266,7 +232,8 @@
 @media (max-width: 420px) {
   .actions { gap: .2rem; }
   .langBtn svg { display: none; }
-  .brandText { font-size: .82rem; }
+  .inner { gap: .3rem; }
+  .langBtn { padding-inline:.35rem; }
 }
 
 .header:has(.pending) { cursor: progress; }

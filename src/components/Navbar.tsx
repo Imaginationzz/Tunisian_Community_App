@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { boards, hub } from "@/lib/boards";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, BookOpen, CalendarDays, Gift, Info, Search, Globe, Home, Menu, Plus, User, X } from "lucide-react";
+import { Users, BriefcaseBusiness, Wrench, Building2, CarFront, Bell, BookOpen, CalendarDays, Gift, Info, Search, Globe, Home, Menu, Plus, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -70,12 +71,13 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
   ];
 
   const community = `/${locale}/community`;
+  const boardIcons = { jobs: BriefcaseBusiness, services: Wrench, housing: Building2, rides: CarFront };
   const shortcuts = [
-    { href: `/${locale}`, label: { en: "Main", ar: "الرئيسية", fr: "Accueil" }[locale] },
-    { href: community, label: hub[locale] },
+    { href: `/${locale}`, icon: Home, label: { en: "Home", ar: "الرئيسية", fr: "Accueil" }[locale] },
+    { href: community, icon: Users, label: hub[locale] },
     ...(["jobs", "services", "housing", "rides"] as const).map(key => ({
       href: `${community}/${key}`,
-      label: boards[key].name[locale],
+      icon: boardIcons[key], label: boards[key].name[locale],
     })),
   ];
 
@@ -95,23 +97,15 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
         <NavLink href={`/${locale}`} className={styles.brand} onClick={() => setOpen(false)}>
-          <span className={styles.logoMark} aria-hidden="true">
-            <Home size={18} strokeWidth={2.4} />
-            <span className={styles.logoDot} />
-          </span>
-          <span className={styles.brandText}>
-            <span>{dict.brand.name}</span>
-            <span className={styles.brandSub}>
-              {locale === "ar" ? "Hometna Ottawa" : "أوتوا حومتنا"}
-            </span>
-          </span>
+          <Image src="/hometna-ottawa.png" alt={dict.brand.name} width={144} height={96} priority />
         </NavLink>
 
-        <nav className={styles.nav} aria-label="Main navigation">
+        <nav className={styles.nav} aria-label={dict.nav.menu}>
           {links.map((link) => (
             <NavLink
               key={link.href}
               href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
               className={`${styles.navLink} ${isActive(link.href) ? styles.navLinkActive : ""}`}
             >
               {link.label}
@@ -175,6 +169,7 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
               <NavLink
                 key={link.href}
                 href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 className={`${styles.mobileLink} ${isActive(link.href) ? styles.mobileLinkActive : ""}`}
               >
@@ -230,14 +225,15 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
       </div>
 
       <nav className={styles.shortcuts} aria-label={hub[locale]}>
-        {shortcuts.map(({ href, label }) => (
+        {shortcuts.map(({ href, label, icon: Icon }) => (
           <NavLink
             key={href}
             href={href}
-            aria-current={isActive(href, href === community || href === `/${locale}`) ? "location" : undefined}
+            aria-current={isActive(href, href === `/${locale}` || (href === community && shortcuts.some(item => item.href.startsWith(community + "/") && isActive(item.href)))) ? "location" : undefined}
             onClick={() => setOpen(false)}
           >
-            {label}
+            <Icon size={18} aria-hidden="true" />
+            <span>{label}</span>
           </NavLink>
         ))}
       </nav>

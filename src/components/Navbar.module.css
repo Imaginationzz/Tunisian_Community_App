@@ -163,10 +163,19 @@
 
 .mobilePanel {
   display: none;
-  border-top: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-  padding: var(--space-4) 0 var(--space-5);
-  max-height: calc(100dvh - var(--header-height));
+  position: absolute;
+  z-index: 3;
+  /* Keep the entire shortcut row clickable even when it wraps. */
+  top: calc(100% + 4px);
+  inset-inline-end: 1rem;
+  width: min(22rem, 100% - 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: 0 12px 36px #182c4430;
+  background: var(--color-surface);
+  padding: .75rem;
+  overscroll-behavior: contain;
+  max-height: calc(100dvh - 100% - 1rem);
   overflow-y: auto;
 }
 
@@ -180,27 +189,42 @@
   display: flex;
   align-items: center;
   min-height: 46px;
-  padding: 0.7rem 0.9rem;
+  gap: .75rem;
+  padding: .45rem .75rem;
   border-radius: var(--radius-sm);
   font-weight: 600;
   color: var(--color-text);
 }
 
+.mobileLink svg { color: var(--color-primary); }
+
+.mobileLink:hover,
 .mobileLinkActive {
   background-color: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
+.mobileActions > :first-child { grid-column: 1 / -1; }
+
 .mobileActions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 
+.mobileActions > :is(a, button) { padding-inline: .3rem; font-size: .875rem; }
+.desktopAuth span { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 @media (max-width: 1380px) {
+  .navLink { padding-inline: .36rem; font-size: .84rem; }
+  .desktopAuth a { padding-inline: .65rem; }
+  .actions { gap: .35rem; }
+}
+
+@media (width < 1160px) {
   .nav,
   .desktopAuth {
     display: none;
@@ -243,4 +267,20 @@
   .actions { gap: .2rem; }
   .langBtn svg { display: none; }
   .brandText { font-size: .82rem; }
+}
+
+.header:has(.pending) { cursor: progress; }
+.header:has(.pending)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 3px;
+  background: var(--color-accent);
+  pointer-events: none;
+  animation: loading 1s ease-in-out infinite alternate;
+}
+@keyframes loading { from { opacity: .4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .header:has(.pending)::after { animation: none; }
 }

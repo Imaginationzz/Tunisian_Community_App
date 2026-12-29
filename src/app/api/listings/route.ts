@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getDb, isDatabaseConfigured } from "@/db";
@@ -76,5 +77,6 @@ export async function POST(request: Request) {
     userId: session.user.id,
   });
 
+  revalidateTag("public-listings");
   return NextResponse.json({ id, type: data.type }, { status: 201 });
 }

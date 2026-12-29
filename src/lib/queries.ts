@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { gte, and, asc, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { events, listings, user, favorites } from "@/db/schema";
@@ -93,7 +94,21 @@ function mapEventRow(row: {
   };
 }
 
-export async function getListings(filters: ListingFilters): Promise<{
+const publicListings = unstable_cache(
+  async (type: ListingType, limit?: number) => queryListings({ type, limit }),
+  ["public-listings-v1"], { tags: ["public-listings"], revalidate: 30 }
+);
+
+export function getListings(filters: ListingFilters) {
+  const { type, limit, q, category, area, status } = filters;
+  if (isDatabaseConfigured() && !q && [category, area, status].every(v => !v || v === "all")
+      && (limit === undefined || limit === 3)) {
+    return publicListings(type, limit);
+  }
+  return queryListings(filters);
+}
+
+async function queryListings(filters: ListingFilters): Promise<{
   items: PublicListing[];
   isDemo: boolean;
 }> {

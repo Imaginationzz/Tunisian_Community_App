@@ -1,4 +1,4 @@
-import { Announcements } from "@/components/CommunityUpdates";
+import { Announcements, getAnnouncements } from "@/components/CommunityUpdates";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -33,15 +33,16 @@ export default async function HomePage({
   const dict = getDictionary(locale);
   const ArrowIcon = locale === "ar" ? ArrowLeft : ArrowRight;
 
-  const [giveawaysRes, requestsRes, eventsRes] = await Promise.all([
+  const [giveawaysRes, requestsRes, eventsRes, announcements] = await Promise.all([
     getListings({ type: "giveaway", limit: 3 }),
     getListings({ type: "request", limit: 3 }),
     getEvents(3),
+    getAnnouncements(),
   ]);
 
   return (
     <>
-      <Announcements locale={locale}/>
+      <Announcements locale={locale} rows={announcements}/>
       <section className={styles.hero}>
         <div className={`container ${styles.heroInner}`}>
           <div>

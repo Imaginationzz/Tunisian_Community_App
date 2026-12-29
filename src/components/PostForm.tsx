@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { offerService } from "@/lib/boards";
 import { AlertCircle, Gift, HandHeart, ImagePlus, Trash2 } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import {
@@ -106,6 +108,7 @@ export function PostForm({
       <div className={styles.header}>
         <h1 className={styles.title}>{dict.post.title}</h1>
         <p className={styles.subtitle}>{dict.post.sub}</p>
+        <Link className="btn btn-secondary btn-sm" href={`/${locale}/community/services/new`}>{offerService[locale]}</Link>
       </div>
 
       <div className={styles.typeSwitch} role="tablist">

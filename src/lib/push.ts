@@ -1,5 +1,4 @@
 import { and, eq } from "drizzle-orm";
-import { sendNotification } from "web-push";
 import { getDb } from "@/db";
 import { events, pushSubscriptions, user } from "@/db/schema";
 import { isPushEndpoint } from "./push-data";
@@ -17,6 +16,7 @@ export async function sendUpdates(eventId?: string) {
     .innerJoin(user, eq(pushSubscriptions.userId, user.id))
     .where(and(eq(user.suspended, false), recipient ? eq(user.id, recipient) : undefined));
 
+  const { sendNotification } = await import("web-push");
   for (let i = 0; i < rows.length; i += 10) {
     await Promise.all(rows.slice(i, i + 10).map(async ({ device }) => {
       const { endpoint, auth, p256dh, locale } = device;

@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, ne, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
 import { communityPosts as posts } from "@/db/schema";
 import { getServerSession } from "./session";
@@ -22,6 +22,7 @@ export async function savePost(form:FormData) {
       eq(posts.board,input.board),ne(posts.status,"closed"))).returning({id:posts.id})
     : await db.insert(posts).values({ ...data,id:crypto.randomUUID(),authorId:actor }).returning({id:posts.id});
   if (!saved) return null;
+  revalidateTag("public-boards");
   revalidatePath("/[lang]", "layout");
   return saved.id;
 }
@@ -88,6 +89,7 @@ export async function boardAction(form:FormData) {
       SELECT ${crypto.randomUUID()},${actor},id,${"community."+action} FROM changed RETURNING id`);
     if (!result.rows.length) return false;
   }
+  revalidateTag("public-boards");
   revalidatePath("/[lang]","layout");
   return true;
 }

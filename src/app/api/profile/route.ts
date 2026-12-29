@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
 import { user } from "@/db/schema";
 import { profileSchema } from "@/lib/community";
@@ -29,6 +29,8 @@ export async function POST(request: Request) {
   }
   await getDb().update(user).set({ ...parsed.data, avatar, updatedAt: new Date() })
     .where(eq(user.id, session.user.id));
+  revalidateTag("public-listings");
+  revalidateTag("public-boards");
   revalidatePath("/[lang]", "layout");
   return new Response(null, { status: 204 });
 }

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { and, desc, eq, gt, ilike, isNull, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { communityPosts as posts, communityReplies as replies, user } from "@/db/schema";
@@ -12,7 +13,7 @@ export function canRead(post: Post, viewer?: string) {
   return post.authorId === viewer || roleFor(viewer) === "admin" || (post.status === "approved" && !expired(post));
 }
 export async function readPost(id: string, viewer?: string) {
-  const [row] = await getDb().select({post: posts, name:user.name, trusted:user.trusted}).from(posts)
+  const [row] = await getDb().select({post: posts, name:user.name, avatar:user.avatar, trusted:user.trusted}).from(posts)
     .innerJoin(user,eq(posts.authorId,user.id)).where(eq(posts.id,id));
   return row && canRead(row.post,viewer) ? row : null;
 }
@@ -21,7 +22,25 @@ export type Search = Record<string,string|string[]|undefined>;
 export const param = (q: Search, key: string) => typeof q[key] === "string" ? q[key].trim().slice(0,120) : "";
 const pattern = (value:string) => "%" + value.replace(/[\\%_]/g,"\\$&") + "%";
 
+const publicBoard = unstable_cache(
+  async (board: string) => queryBoard({board}, 1, "public"),
+  ["public-board-v2"], { tags: ["public-boards"], revalidate: 30 }
+);
+
 export async function browse(q:Search, page:number, scope:"public"|"mine"|"admin", viewer?:string) {
+  const board = param(q, "board");
+  if (scope !== "public" || page !== 1 || !isBoard(board) || Object.keys(q).some(k => k !== "board")) {
+    return queryBoard(q, page, scope, viewer);
+  }
+  // Next's data cache serializes dates. Check expiry again between refreshes.
+  const rows = await publicBoard(board);
+  return rows.map(({post, name, avatar}) => ({name, avatar, post: {
+    ...post, createdAt: new Date(post.createdAt), updatedAt: new Date(post.updatedAt),
+    expiresAt: post.expiresAt ? new Date(post.expiresAt) : null
+  }})).filter(({post}) => !expired(post));
+}
+
+async function queryBoard(q:Search, page:number, scope:"public"|"mine"|"admin", viewer?:string) {
   if (scope !== "public" && !viewer || scope === "admin" && roleFor(viewer)!=="admin") return [];
   const board = param(q,"board");
   const search = param(q,"q");
@@ -43,7 +62,7 @@ export async function browse(q:Search, page:number, scope:"public"|"mine"|"admin
     board === "housing" && intent ? sql`${posts.details}->>'intent' = ${intent}` : undefined,
     board === "housing" && /^\d{1,6}$/.test(max) ? sql`(${posts.details}->>'rent')::numeric <= ${Number(max)}` : undefined,
   ];
-  return db.select({post:posts, name:user.name}).from(posts).innerJoin(user,eq(posts.authorId,user.id))
+  return db.select({post:posts, name:user.name, avatar:board==="services"?user.avatar:sql<null>`null`}).from(posts).innerJoin(user,eq(posts.authorId,user.id))
     .where(and(...conditions))
     .orderBy(scope === "admin" ? desc(eq(posts.status,"pending")) : board === "rides" || board === "travel"
       ? posts.expiresAt : desc(posts.createdAt),desc(posts.createdAt),posts.id)

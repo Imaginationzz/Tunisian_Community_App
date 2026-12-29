@@ -25,6 +25,9 @@ export function parsePost(data: FormData, actor: string, now = new Date()) {
       continue;
     }
     if (value.length > (key === "link" ? 500 : 180)) return null;
+    if (key === "experience" && !/^(0|[1-9]\d?)$/.test(value)) return null;
+    if (key === "whatsapp" && !/^\+?[1-9]\d{7,14}$/.test(value)) return null;
+    if ((key === "freeEstimate" || key === "comparison") && value !== "yes") return null;
     if (key === "link" && (!URL.canParse(value) || !/^https?:\/\//i.test(value))) return null;
     if (key === "intent" && !["offer","request"].includes(value)) return null;
     if (key === "seats" && !/^[1-8]$/.test(value)) return null;
@@ -37,7 +40,8 @@ export function parsePost(data: FormData, actor: string, now = new Date()) {
     details[key] = value;
   }
   const photos = data.getAll("photo").map(String);
-  if (photos.length > 5 || (photos.length && board !== "housing")) return null;
+  if (details.comparison && (photos.length < 2 || photos[0] === photos[1])) return null;
+  if (photos.length > 5 || (photos.length && board !== "housing" && board !== "services")) return null;
   for (const src of photos) {
     if (src.length > 512 || !URL.canParse(src)) return null;
     const url = new URL(src);

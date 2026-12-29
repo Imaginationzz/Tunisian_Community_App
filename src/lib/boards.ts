@@ -12,7 +12,8 @@ export const states: Record<string,Label> = {
   expired: label("Expired","منتهي","Expiré"),
 };
 
-export const boardKeys = ["jobs","housing","rides","businesses","volunteering","students","travel","discussions"] as const;
+export const offerService = label("Offer a service","أضف خدمتك","Proposer un service");
+export const boardKeys = ["jobs","services","housing","rides","businesses","volunteering","students","travel","discussions"] as const;
 export type Board = typeof boardKeys[number];
 export function isBoard(value: string): value is Board {
   return boardKeys.some(key => key === value);
@@ -23,6 +24,16 @@ const directions = {
   request: label("Looking for","طلب","Recherche"),
 };
 export const categories: Record<string, Label> = {
+  painter: label("Painter","دهّان","Peintre"),
+  carpenter: label("Carpenter","نجّار","Menuisier"),
+  mechanic: label("Auto mechanic","ميكانيكي سيارات","Mécanicien automobile"),
+  plumbing: label("Plumber","سبّاك","Plombier"),
+  electrical: label("Electrician","كهربائي","Électricien"),
+  cleaning: label("Cleaning","تنظيف","Nettoyage"),
+  moving: label("Moving","نقل الأثاث","Déménagement"),
+  landscaping: label("Lawn & garden care","العناية بالحدائق","Entretien de jardin"),
+  repairs: label("Home repairs","إصلاحات منزلية","Réparations à domicile"),
+  otherService: label("Other service","خدمة أخرى","Autre service"),
   ...directions,
   full: label("Full-time","دوام كامل","Temps plein"),
   part: label("Part-time","دوام جزئي","Temps partiel"),
@@ -46,6 +57,14 @@ export const categories: Record<string, Label> = {
   general: label("General","عام","Général"),
 };
 export const fields = {
+  businessName: label("Business name","اسم النشاط","Nom de l’entreprise"),
+  experience: label("Years of experience","سنوات الخبرة","Années d’expérience"),
+  languages: label("Languages spoken","اللغات المتحدث بها","Langues parlées"),
+  freeEstimate: label("Free estimates","تقدير مجاني للتكلفة","Devis gratuit"),
+  whatsapp: label("Public WhatsApp number with country code","رقم واتساب علني مع رمز البلد","Numéro WhatsApp public avec indicatif pays"),
+  comparison: label("Show the first two photos as before and after","عرض أول صورتين قبل العمل وبعده","Afficher les deux premières photos avant et après"),
+  rate: label("Pricing (CAD per hour, per job or by quote)","التسعير بالدولار الكندي (بالساعة أو بالمهمة أو حسب الطلب)","Tarif en dollars canadiens (à l’heure, au forfait ou sur devis)"),
+  availability: label("Availability","أوقات العمل","Disponibilités"),
   employer: label("Employer","جهة العمل","Employeur"),
   salary: label("Salary range (CAD) and pay period","نطاق الأجر بالدولار الكندي والفترة","Fourchette salariale (CAD) et période"),
   link: label("Website or application link","الموقع أو رابط التقديم","Site ou lien de candidature"),
@@ -66,6 +85,12 @@ export type BoardSpec = {
   name: Label; summary: Label; types: string[]; fields: Field[]; required: Field[];
 };
 export const boards: Record<Board, BoardSpec> = {
+  services: {
+    name: label("Services","الخدمات","Services"),
+    summary: label("Find a local painter, carpenter or mechanic, or offer your own services.","ابحث عن دهّان أو نجّار أو ميكانيكي في منطقتك، أو اعرض خدماتك.","Trouvez un peintre, un menuisier ou un mécanicien près de chez vous, ou proposez vos services."),
+    types: ["painter","carpenter","mechanic","plumbing","electrical","cleaning","moving","landscaping","repairs","otherService"],
+    fields: ["businessName","experience","languages","rate","freeEstimate","availability","phone","whatsapp","link","comparison"], required: [],
+  },
   jobs: {
     name: label("Jobs","فرص العمل","Emplois"),
     summary: label("Local openings and internships","فرص عمل وتدريب محلية","Offres et stages locaux"),

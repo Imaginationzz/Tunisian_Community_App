@@ -1,0 +1,30 @@
+.grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1.35rem}
+.tile {display:flex;flex-direction:column;border:1px solid var(--color-border);border-radius:1.25rem;overflow:hidden;background:white;transition:box-shadow .2s,border-color .2s}
+.tile:hover,.tile:focus-visible {border-color:var(--color-primary);box-shadow:0 8px 26px #12345618}
+.cover {position:relative;display:grid;place-items:center;aspect-ratio:2.25;background:linear-gradient(125deg,#dcecf8,#edf5fc);color:var(--color-primary)}
+.tile:nth-child(3n+2) .cover {background:#fae9db;color:#994425}
+.tile:nth-child(3n) .cover {background:#d9efeb;color:#155d51}
+.cover img {position:absolute;width:100%;height:100%;object-fit:cover}
+.cover span {position:absolute;inset-inline-start:1rem;bottom:.85rem;padding:.3rem .7rem;border-radius:2rem;background:white;color:#146051;font-size:.8rem;font-weight:700}
+.body,.profile {display:flex;flex-direction:column;gap:.85rem;overflow-wrap:anywhere;min-width:0}
+.body {padding:1.25rem;flex:1}
+.body h2 {font-size:1.22rem;line-height:1.45}
+.identity,.line,.foot,.actions,.tags {display:flex;align-items:center;gap:.65rem}
+.identity img,.identity span {flex:none;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--color-primary);color:white;display:grid;place-items:center;font-weight:700}
+.identity small,.identity strong {display:block}
+.identity small,.line {color:var(--color-text-muted);font-size:.9rem}
+.line svg,.foot svg {flex:none;color:var(--color-primary)}
+.foot,.profile dl>div {display:flex;gap:.8rem;justify-content:space-between;border-top:1px solid var(--color-border);padding-block:.8rem}
+.foot {margin-top:auto;color:var(--color-primary);padding-bottom:0}
+.actions,.tags {flex-wrap:wrap}
+.profile :empty:is(.tags,dl) {display:none}
+.tags strong {border-radius:1rem;background:var(--color-primary-soft);padding:.35rem .8rem;font-size:.9rem}
+.actions a.message,.actions a.whatsapp {display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;border-radius:2rem;padding:.6rem 1rem;color:white;font-weight:700;background:var(--color-primary)}
+.actions a.whatsapp {background:#176248}
+.actions a.message svg {color:inherit}
+.profile dl>div {flex-wrap:wrap}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.pair figure {margin:0}
+.pair img {width:100%;aspect-ratio:1;object-fit:contain;border-radius:.8rem;background:var(--color-surface-alt)}
+.pair figcaption {text-align:center;font-weight:700}
+.thread {scroll-margin-top:12rem}

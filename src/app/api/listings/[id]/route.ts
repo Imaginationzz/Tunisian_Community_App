@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb, isDatabaseConfigured } from "@/db";
@@ -54,6 +55,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Listing not found or forbidden" }, { status: 404 });
   }
 
+  revalidateTag("public-listings");
   return NextResponse.json(updated[0]);
 }
 
@@ -79,5 +81,6 @@ export async function DELETE(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Listing not found or forbidden" }, { status: 404 });
   }
 
+  revalidateTag("public-listings");
   return NextResponse.json({ deleted: true });
 }

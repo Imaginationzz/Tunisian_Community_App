@@ -10,10 +10,16 @@ import { markRead } from "@/lib/engagement-actions";
 import { formatDateTime, type Locale } from "@/lib/i18n/config";
 import styles from "./CommunityUpdates.module.css";
 
-export async function Announcements({ locale }: { locale: Locale }) {
-  if (!isDatabaseConfigured()) return null;
-  const rows = await getDb().select().from(announcements).where(activeAnnouncements())
+export async function getAnnouncements() {
+  if (!isDatabaseConfigured()) return [];
+  return getDb().select().from(announcements).where(activeAnnouncements())
     .orderBy(desc(announcements.createdAt));
+}
+
+export function Announcements({ locale, rows }: {
+  locale: Locale;
+  rows: Awaited<ReturnType<typeof getAnnouncements>>;
+}) {
   if (!rows.length) return null;
   return <aside className={`container ${styles.banner}`}>
     <h2><Megaphone size={19}/>{locale === "ar" ? "تنبيهات المجتمع" : locale === "fr" ? "Annonces communautaires" : "Community announcements"}</h2>

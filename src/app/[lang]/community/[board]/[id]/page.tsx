@@ -1,3 +1,5 @@
+import { ServiceProfile } from "../../Service";
+import service from "../../service.module.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/Gallery";
@@ -20,6 +22,8 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
   const owner=viewer===p.authorId, admin=roleFor(viewer)==="admin";
   const t=text(lang), root="/"+lang+"/community", path=root+"/"+board;
   const status=expired(p)?"expired":p.status;
+  const contact = owner || status!=="approved" ? undefined : viewer ? "#private-message"
+    : "/"+lang+"/login?next="+encodeURIComponent(path+"/"+id+"#private-message");
   const props={lang,id,revision:p.updatedAt.toISOString()};
   const replies=await readReplies(p,viewer);
   const threads=new Map<string,typeof replies>();
@@ -41,6 +45,7 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
     <article className={s.card}>
       <strong>{categories[p.category][lang]} · {states[status][lang]}</strong>
       <h1 dir="auto">{p.title}</h1>
+      {board==="services"?<ServiceProfile post={p} name={name} avatar={row.avatar} lang={lang} contact={contact}/>:<>
       <small><Link href={"/"+lang+"/members/"+p.authorId}>{name}{trusted?" ✓":""}</Link> · {formatDateTime(p.createdAt,lang)}</small>
       {p.photos.length>0&&<Gallery photos={p.photos} title={p.title} locale={lang}/>}
       <p dir="auto">{p.description}</p>
@@ -49,7 +54,7 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
         const v=p.details[k];
         return v&&<div className={s.row} key={k}><dt>{k==="departure"?t("Departure (Ottawa)","المغادرة بتوقيت أوتاوا","Départ (Ottawa)"):fields[k][lang]}</dt>
           <dd>{k==="intent"?categories[v][lang]:k==="departure"?formatDateTime(v,lang):k==="link"?<a href={v} target="_blank" rel="noopener noreferrer nofollow ugc">{new URL(v).hostname} ↗</a>:v}</dd></div>;
-      })}</dl>
+      })}</dl></>}
       <div className={s.row}>
         {owner&&p.status!=="closed"&&<Link href={path+"/new?edit="+id}>{t("Edit","تعديل","Modifier")}</Link>}
         {admin&&status==="pending"&&<>
@@ -64,8 +69,8 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
       {replies.filter(item=>!item.reply.participantId).map(renderReply)}
       {viewer&&status==="approved"&&<Action lang={lang} id={id} action="comment" label={t("Post publicly","نشر تعليق عام","Commenter publiquement")}/>}
     </section>}
-    {!viewer&&<Link className="btn btn-primary" href={"/"+lang+"/login"}>{t("Sign in to respond","سجّل الدخول للرد","Se connecter pour répondre")}</Link>}
-    {Array.from(threads,([participant,items])=><section key={participant} className={s.card}>
+    {!viewer&&board!=="services"&&<Link className="btn btn-primary" href={"/"+lang+"/login"}>{t("Sign in to respond","سجّل الدخول للرد","Se connecter pour répondre")}</Link>}
+    {Array.from(threads,([participant,items])=><section key={participant} id={owner?undefined:"private-message"} className={s.card+" "+service.thread}>
       <h2>{t("Private conversation with","محادثة خاصة مع","Conversation privée avec")} {owner?items.find(i=>i.reply.authorId===participant)?.name:name}</h2>
       {items.map(renderReply)}
       {status==="approved"&&<Action lang={lang} id={id} action="message" participant={participant} label={t("Send privately","إرسال رسالة خاصة","Envoyer en privé")}/>}

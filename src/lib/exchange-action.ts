@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
 import { getServerSession } from "./session";
 import { exchangeStatement } from "./exchange";
@@ -10,6 +10,7 @@ export async function exchange(form: FormData) {
   if (!statement) return false;
   const result = await getDb().execute(statement);
   if (!result.rows.length) return false;
+  if (form.get("action") === "choose") revalidateTag("public-listings");
   revalidatePath("/[lang]", "layout");
   return true;
 }

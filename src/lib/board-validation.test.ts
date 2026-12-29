@@ -44,3 +44,35 @@ test("Only web links can be published",()=>{
   assert.equal(parse({...job,link:"javascript:alert(1)"}),null);
   assert.ok(parse({...job,link:"https://example.com/apply"}));
 });
+
+test("Service offers allow private contact and only the provider's own work photos",()=>{
+  const photo="https://example.public.blob.vercel-storage.com/listings/alice/work.jpg";
+  for(const category of ["painter","carpenter","mechanic"]) {
+    const offer={board:"services",category,rate:"45 CAD/hour",availability:"Weekends"};
+    const post=parse(offer,[photo]);
+    assert.ok(post);
+    assert.deepEqual(post.details,{rate:offer.rate,availability:offer.availability});
+    assert.deepEqual(post.photos,[photo]);
+    assert.equal(parse({...offer,location:""}),null);
+    assert.equal(parse(offer,[photo.replace("alice","bob")]),null);
+    assert.equal(parse(offer,Array(6).fill(photo)),null);
+    assert.equal(parse({...offer,link:"javascript:alert(1)"}),null);
+    assert.equal(parse({...offer,board:"jobs",employer:"Shop"}),null);
+  }
+});
+
+test("Professional profile validates experience, contact and comparison photos",()=>{
+  const offer={board:"services",category:"painter",businessName:"Ottawa Paint",experience:"12",
+    languages:"French, Arabic",whatsapp:"+16135550123",freeEstimate:"yes",comparison:"yes"};
+  const base="https://example.public.blob.vercel-storage.com/listings/alice/";
+  const photos=[base+"before.jpg",base+"after.jpg"];
+  const result=parse(offer,photos);
+  assert.equal(result?.details.businessName,offer.businessName);
+  assert.equal(result?.details.whatsapp,offer.whatsapp);
+  assert.equal(result?.details.comparison,"yes");
+  assert.equal(parse(offer,[photos[0]]),null);
+  assert.equal(parse(offer,[photos[0],photos[0]]),null);
+  for(const invalid of [{experience:"-1"},{experience:"1.5"},{whatsapp:"no"},{freeEstimate:"false"}]){
+    assert.equal(parse({...offer,...invalid},photos),null);
+  }
+});

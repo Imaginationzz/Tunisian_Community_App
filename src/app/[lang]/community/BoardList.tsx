@@ -1,10 +1,12 @@
+import { ServiceCard } from "./Service";
+import service from "./service.module.css";
 import Conversations from "./Conversations";
 import Link from "next/link";
 import { redirect,notFound } from "next/navigation";
 import { isDatabaseConfigured } from "@/db";
 import { getServerSession } from "@/lib/session";
 import { roleFor } from "@/lib/roles";
-import { boards,boardKeys,categories,hub,states,text,type Board } from "@/lib/boards";
+import { boards,boardKeys,categories,offerService,hub,states,text,type Board } from "@/lib/boards";
 import { formatDateTime,type Locale } from "@/lib/i18n/config";
 import { browse,expired,param,pageSize,type Search } from "@/lib/board-data";
 import s from "./board.module.css";
@@ -39,7 +41,7 @@ export default async function BoardList({lang,board,query}:{lang:Locale;board?:B
       {board?<Link href={manage}>{tabs.mine}</Link>:admin&&<Link href={"/"+lang+"/admin"}>{t("Dashboard","لوحة الإدارة","Tableau de bord")}</Link>}
     </div>
     {spec?<div className={s.row}><div><h1>{spec.name[lang]}</h1><p>{spec.summary[lang]}</p></div>
-      <Link className="btn btn-primary" href={root+"/"+board+"/new"}>{t("New post","منشور جديد","Publier")}</Link>
+      <Link className="btn btn-primary" href={root+"/"+board+"/new"}>{board==="services"?offerService[lang]:t("New post","منشور جديد","Publier")}</Link>
     </div>:<nav className={s.row}>{Object.entries(tabs).map(([key,label])=> (admin||key!=="admin")&&
       <Link key={key} className={key===scope?"btn btn-primary":"btn"} href={manage+"?view="+key}>{label}</Link>)}</nav>}
     <form className={s.filters} key={filters.toString()}>
@@ -59,14 +61,15 @@ export default async function BoardList({lang,board,query}:{lang:Locale;board?:B
       <button className="btn btn-primary">{t("Filter","تصفية","Filtrer")}</button>
     </form>
     {!rows.length&&<p className={s.card}>{t("No posts found.","لا توجد منشورات.","Aucune publication.")}</p>}
-    <div className={s.grid}>{rows.slice(0,pageSize).map(({post:p,name})=>
+    <div className={board==="services"?service.grid:s.grid}>{rows.slice(0,pageSize).map(({post:p,name,avatar})=>
+      board==="services"?<ServiceCard key={p.id} post={p} name={name} avatar={avatar} lang={lang}/>:
       <Link className={s.card} key={p.id} href={root+"/"+p.board+"/"+p.id}>
         {p.photos[0]&&<img src={p.photos[0]} alt=""/>}
         <small>{boards[p.board as Board].name[lang]} · {categories[p.category][lang]} {p.details.intent&&categories[p.details.intent][lang]}</small>
         {!board&&<strong>{states[expired(p)?"expired":p.status][lang]}</strong>}
         <h2 dir="auto">{p.title}</h2>
         <p>{[p.location,p.details.destination].filter(Boolean).join(" → ")}</p>
-        <strong>{p.details.salary|| (p.details.rent||p.details.cost?"$"+(p.details.rent||p.details.cost):"")}</strong>
+        <strong>{p.details.rate||p.details.salary|| (p.details.rent||p.details.cost?"$"+(p.details.rent||p.details.cost):"")}</strong>
         <small>{name} · {formatDateTime(p.expiresAt||p.createdAt,lang)}</small>
       </Link>)}</div>
     <div className={s.row}>{page>1&&<Link href={next(page-1)}>{t("Previous","السابق","Précédent")}</Link>}

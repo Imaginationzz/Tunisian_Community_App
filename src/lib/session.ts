@@ -1,16 +1,21 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { user } from "@/db/schema";
 import { headers } from "next/headers";
-import { getAuth } from "./auth";
+import { getSessionCookie } from "better-auth/cookies";
 
-export async function getServerSession() {
+// React shares this promise only within the current server render.
+export const getServerSession = cache(async function getServerSession() {
+  const requestHeaders = await headers();
+  if (!getSessionCookie(requestHeaders)) return null;
+  const { getAuth } = await import("./auth");
   const auth = getAuth();
   if (!auth) return null;
 
   try {
     const session = await auth.api.getSession({
-      headers: await headers(),
+      headers: requestHeaders,
     });
     if (!session) return null;
     const [member] = await getDb().select({ suspended: user.suspended })
@@ -19,4 +24,4 @@ export async function getServerSession() {
   } catch {
     return null;
   }
-}
+});

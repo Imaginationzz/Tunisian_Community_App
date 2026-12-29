@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
 import { getServerSession } from "@/lib/session";
 import { moderationStatement } from "@/lib/moderation";
@@ -11,6 +11,8 @@ export async function moderate(form: FormData) {
   if (!statement) return false;
   const result = await getDb().execute(statement);
   if (!result.rows.length) return false;
+  revalidateTag("public-listings");
+  revalidateTag("public-boards");
   revalidatePath("/[lang]", "layout");
   return true;
 }

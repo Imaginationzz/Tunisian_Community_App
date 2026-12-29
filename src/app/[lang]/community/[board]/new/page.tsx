@@ -11,7 +11,7 @@ export default async function Page({params,searchParams}:{params:Promise<{lang:s
   const {lang,board}=await params;
   if(!isLocale(lang)||!isBoard(board)) notFound();
   const viewer=(await getServerSession())?.user.id;
-  if(!viewer) redirect("/"+lang+"/login");
+  if(!viewer) redirect("/"+lang+"/login?next="+encodeURIComponent("/"+lang+"/community/"+board+"/new"));
   const id=param(await searchParams,"edit");
   const post=id?(await readPost(id,viewer))?.post:undefined;
   if(id&&(!post||post.board!==board||post.authorId!==viewer||post.status==="closed")) notFound();

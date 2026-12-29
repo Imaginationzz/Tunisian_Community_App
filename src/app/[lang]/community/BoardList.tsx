@@ -1,3 +1,4 @@
+import Conversations from "./Conversations";
 import Link from "next/link";
 import { redirect,notFound } from "next/navigation";
 import { isDatabaseConfigured } from "@/db";
@@ -13,11 +14,19 @@ export default async function BoardList({lang,board,query}:{lang:Locale;board?:B
   const viewer=board?undefined:(await getServerSession())?.user.id;
   if(!board&&!viewer) redirect("/"+lang+"/login");
   const admin=roleFor(viewer)==="admin", view=param(query,"view");
-  const scope=board?"public":view==="admin"?"admin":view==="inbox"?"inbox":"mine";
+  const scope=board?"public":view==="admin"?"admin":"mine";
   if(scope==="admin"&&!admin) notFound();
   const tabs={mine:t("My posts","منشوراتي","Mes publications"),inbox:t("Private messages","رسائل خاصة","Messages privés"),admin:t("Review posts","مراجعة المنشورات","Modération")};
   const spec=board?boards[board]:null;
   const page=Math.min(10000,Math.max(1,parseInt(param(query,"page"),10)||1));
+  if (!board && viewer && view==="inbox") return <div className="container page-section">
+    <nav className={s.row}>
+      <Link href={root}>{hub[lang]}</Link>
+      <Link href={manage}>{tabs.mine}</Link>
+      {admin && <Link href={manage+"?view=admin"}>{tabs.admin}</Link>}
+    </nav>
+    <Conversations viewer={viewer} lang={lang} query={query} page={page}/>
+  </div>;
   const filters=new URLSearchParams();
   for(const key of ["q","area",...(board?["category"]:["view","board","status"]),...(board==="housing"?["intent","max"]:[])]) {
     if(param(query,key)) filters.set(key,param(query,key));

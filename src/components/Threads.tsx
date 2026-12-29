@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { interests, listings, messages, user } from "@/db/schema";
 import { formatDateTime, type Locale } from "@/lib/i18n/config";
@@ -52,19 +52,5 @@ export async function Threads({ listing, viewer, locale }: {listing:string; view
         <ExchangeForm listing={listing} member={id} locale={locale} action="message"/>
       </details>;
     })}
-  </section>;
-}
-
-export async function Conversations({viewer,locale}:{viewer:string;locale:Locale}) {
-  const db=getDb();
-  const rows=await db.select({id:listings.id,title:listings.title,type:listings.type,
-    last:sql`max(${messages.createdAt})`}).from(messages).innerJoin(listings,eq(messages.listingId,listings.id))
-    .where(and(eq(listings.hidden,false),or(eq(messages.memberId,viewer),eq(listings.userId,viewer))))
-    .groupBy(listings.id).orderBy(desc(sql`max(${messages.createdAt})`));
-  if (!rows.length) return null;
-  return <section className={styles.threads}>
-    <h2>{{ar:"رسائلي",en:"My messages",fr:"Mes messages"}[locale]}</h2>
-    {rows.map(r=><Link className="btn btn-secondary btn-sm" key={r.id}
-      href={`/${locale}/${r.type==="request"?"requests":"giveaways"}/${r.id}#messages`}>{r.title}</Link>)}
   </section>;
 }

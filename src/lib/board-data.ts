@@ -21,7 +21,7 @@ export type Search = Record<string,string|string[]|undefined>;
 export const param = (q: Search, key: string) => typeof q[key] === "string" ? q[key].trim().slice(0,120) : "";
 const pattern = (value:string) => "%" + value.replace(/[\\%_]/g,"\\$&") + "%";
 
-export async function browse(q:Search, page:number, scope:"public"|"mine"|"admin"|"inbox", viewer?:string) {
+export async function browse(q:Search, page:number, scope:"public"|"mine"|"admin", viewer?:string) {
   if (scope !== "public" && !viewer || scope === "admin" && roleFor(viewer)!=="admin") return [];
   const board = param(q,"board");
   const search = param(q,"q");
@@ -34,8 +34,6 @@ export async function browse(q:Search, page:number, scope:"public"|"mine"|"admin
   const conditions = [
     scope === "public" ? active() : undefined,
     scope === "mine" ? eq(posts.authorId,viewer!) : undefined,
-    scope === "inbox" ? and(active(),sql`exists (select 1 from community_replies r where r.post_id=${posts.id}
-      and r.participant_id is not null and (r.participant_id=${viewer} or ${posts.authorId}=${viewer}))`) : undefined,
     scope === "admin" && status ? eq(posts.status,status) : undefined,
     isBoard(board) ? eq(posts.board,board) : undefined,
     category ? eq(posts.category,category) : undefined,

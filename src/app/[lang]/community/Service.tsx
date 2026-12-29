@@ -1,3 +1,5 @@
+import { Rating } from "@/components/Reviews";
+import type { Reputation } from "@/lib/review-data";
 import Link from "next/link";
 import { ArrowUpRight, Clock, MapPin, MessageCircle, PaintRoller, Hammer, Wrench, Car, Zap, Truck, Leaf, Droplets, Sparkles } from "lucide-react";
 import { Gallery } from "@/components/Gallery";
@@ -6,7 +8,7 @@ import { categories, fields, text } from "@/lib/boards";
 import type { Locale } from "@/lib/i18n/config";
 import s from "./service.module.css";
 
-type Props = { post: Post; name: string; avatar: string | null; lang: Locale };
+type Props = { stats?: Reputation; post: Post; name: string; avatar: string | null; lang: Locale };
 const icons: Record<string, typeof Wrench> = {
   painter: PaintRoller, carpenter: Hammer, mechanic: Car, plumbing: Droplets,
   electrical: Zap, moving: Truck, cleaning: Sparkles, landscaping: Leaf,
@@ -32,6 +34,7 @@ export function ServiceCard(props: Props) {
     </div>
     <div className={s.body}>
       <Identity {...props}/>
+      <Rating stats={props.stats} lang={lang}/>
       <h2 dir="auto">{p.title}</h2>
       <div className={s.line}><MapPin size={16}/><bdi>{p.location}</bdi></div>
       {d.availability && <div className={s.line}><Clock size={16}/><bdi>{d.availability}</bdi></div>}
@@ -45,6 +48,7 @@ export function ServiceProfile({ contact, ...props }: Props & { contact?: string
   const photos=d.comparison?p.photos.slice(2):p.photos;
   return <div className={s.profile}>
     <Link href={`/${lang}/members/${p.authorId}`}><Identity {...props}/></Link>
+    <Rating stats={props.stats} lang={lang}/>
     <div className={s.line}><MapPin size={18}/><bdi>{p.location}</bdi></div>
     <div className={s.tags}>
       {d.rate && <strong dir="auto">{d.rate}</strong>}

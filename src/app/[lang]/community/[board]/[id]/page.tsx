@@ -1,3 +1,5 @@
+import { Reviews } from "@/components/Reviews";
+import { reputations } from "@/lib/review-data";
 import { ServiceProfile } from "../../Service";
 import service from "../../service.module.css";
 import Link from "next/link";
@@ -12,7 +14,7 @@ import Action from "../../Action";
 import s from "../../board.module.css";
 
 export const dynamic="force-dynamic";
-export default async function Page({params}:{params:Promise<{lang:string;board:string;id:string}>}) {
+export default async function Page({params,searchParams}:{searchParams:Promise<{reviews?:string}>;params:Promise<{lang:string;board:string;id:string}>}) {
   const {lang,board,id}=await params;
   if(!isLocale(lang)||!isBoard(board)) notFound();
   const viewer=(await getServerSession())?.user.id;
@@ -25,7 +27,9 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
   const contact = owner || status!=="approved" ? undefined : viewer ? "#private-message"
     : "/"+lang+"/login?next="+encodeURIComponent(path+"/"+id+"#private-message");
   const props={lang,id,revision:p.updatedAt.toISOString()};
-  const replies=await readReplies(p,viewer);
+  const [replies,ratings]=await Promise.all([readReplies(p,viewer),board==="services"?reputations([id]):undefined]);
+  const stats=ratings?.get(id);
+  const page=Math.min(10000,Math.max(1,parseInt((await searchParams).reviews||"1",10)||1));
   const threads=new Map<string,typeof replies>();
   if(viewer&&!owner) threads.set(viewer,[]);
   for(const item of replies) {
@@ -45,7 +49,7 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
     <article className={s.card}>
       <strong>{categories[p.category][lang]} · {states[status][lang]}</strong>
       <h1 dir="auto">{p.title}</h1>
-      {board==="services"?<ServiceProfile post={p} name={name} avatar={row.avatar} lang={lang} contact={contact}/>:<>
+      {board==="services"?<ServiceProfile stats={stats} post={p} name={name} avatar={row.avatar} lang={lang} contact={contact}/>:<>
       <small><Link href={"/"+lang+"/members/"+p.authorId}>{name}{trusted?" ✓":""}</Link> · {formatDateTime(p.createdAt,lang)}</small>
       {p.photos.length>0&&<Gallery photos={p.photos} title={p.title} locale={lang}/>}
       <p dir="auto">{p.description}</p>
@@ -64,6 +68,7 @@ export default async function Page({params}:{params:Promise<{lang:string;board:s
         {(owner||admin)&&p.status!=="closed"&&<Action {...props} action="close" label={t("Close post","إغلاق المنشور","Fermer la publication")}/>}
       </div>
     </article>
+    {stats&&<Reviews id={id} lang={lang} viewer={viewer} admin={admin} owner={owner} active={status==="approved"} stats={stats} page={page}/>}
     {board==="discussions"&&<section className={s.card}>
       <h2>{t("Public replies","تعليقات عامة","Réponses publiques")}</h2>
       {replies.filter(item=>!item.reply.participantId).map(renderReply)}

@@ -1,5 +1,8 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
+  integer,
+  check,
   jsonb,
   primaryKey,
   unique,
@@ -230,3 +233,32 @@ export const communityReplies = pgTable("community_replies", {
   index("community_thread_idx").on(table.postId,table.participantId,table.createdAt),
   index("community_participant_idx").on(table.participantId),
 ]);
+
+export const serviceReviews = pgTable("service_reviews", {
+  id: text("id").primaryKey(),
+  postId: text("post_id").notNull().references(()=>communityPosts.id,{onDelete:"cascade"}),
+  reviewerId: text("reviewer_id").notNull().references(()=>user.id,{onDelete:"cascade"}),
+  rating: integer("rating").notNull(),
+  body: text("body").notNull(),
+  response: text("response"),
+  hidden: boolean("hidden").notNull().default(false),
+  createdAt: timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[
+  unique().on(t.postId,t.reviewerId),
+  check("service_reviews_rating_check",sql`${t.rating} BETWEEN 1 AND 5`),
+  check("service_reviews_body_check",sql`length(trim(${t.body})) BETWEEN 1 AND 1200`),
+  index("service_reviews_feed").on(t.postId,t.hidden,t.createdAt),
+]);
+
+export const serviceReviewReports = pgTable("service_review_reports", {
+  reviewId: text("review_id").notNull().references(()=>serviceReviews.id,{onDelete:"cascade"}),
+  reporterId: text("reporter_id").notNull().references(()=>user.id,{onDelete:"cascade"}),
+  reason: text("reason").notNull(),
+  resolved: boolean("resolved").notNull().default(false),
+  createdAt: timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+}, t=>[primaryKey({columns:[t.reviewId,t.reporterId]}),index("service_reports_queue").on(t.resolved,t.createdAt)]);
+
+export const verifiedProviders = pgTable("verified_providers", {
+  providerId: text("provider_id").primaryKey().references(()=>user.id,{onDelete:"cascade"}),
+  createdAt: timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+});

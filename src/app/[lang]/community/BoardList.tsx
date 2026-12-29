@@ -1,3 +1,4 @@
+import { reputations } from "@/lib/review-data";
 import { ServiceCard } from "./Service";
 import service from "./service.module.css";
 import Conversations from "./Conversations";
@@ -34,6 +35,7 @@ export default async function BoardList({lang,board,query}:{lang:Locale;board?:B
     if(param(query,key)) filters.set(key,param(query,key));
   }
   const rows=isDatabaseConfigured()?await browse({...Object.fromEntries(filters),...(board?{board}:{})},page,scope,viewer):[];
+  const ratings=board==="services"?await reputations(rows.slice(0,pageSize).map(r=>r.post.id)):undefined;
   const next=(n:number)=>"?"+filters.toString()+"&page="+n;
   const all=t("All types","كل الأنواع","Tous les types");
   return <div className={"container page-section "+s.stack}>
@@ -62,7 +64,7 @@ export default async function BoardList({lang,board,query}:{lang:Locale;board?:B
     </form>
     {!rows.length&&<p className={s.card}>{t("No posts found.","لا توجد منشورات.","Aucune publication.")}</p>}
     <div className={board==="services"?service.grid:s.grid}>{rows.slice(0,pageSize).map(({post:p,name,avatar})=>
-      board==="services"?<ServiceCard key={p.id} post={p} name={name} avatar={avatar} lang={lang}/>:
+      board==="services"?<ServiceCard stats={ratings?.get(p.id)} key={p.id} post={p} name={name} avatar={avatar} lang={lang}/>:
       <Link className={s.card} key={p.id} href={root+"/"+p.board+"/"+p.id}>
         {p.photos[0]&&<img src={p.photos[0]} alt=""/>}
         <small>{boards[p.board as Board].name[lang]} · {categories[p.category][lang]} {p.details.intent&&categories[p.details.intent][lang]}</small>

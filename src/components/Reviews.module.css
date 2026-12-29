@@ -1,0 +1,16 @@
+.panel,.review,.form {display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;overflow-wrap:anywhere}
+.panel {background:var(--color-surface);border:1px solid var(--color-border);padding:1.25rem;border-radius:1.4rem;scroll-margin-top:12rem}
+.review {border-top:1px solid var(--color-border);padding-block:1rem}
+.review p {white-space:pre-wrap}
+.response {border-inline-start:3px solid var(--color-primary);padding:.8rem;background:var(--color-primary-soft)}
+.row {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.9rem}
+.row b,.stars label[data-on=true] {color:#a45404}
+.row .badge {display:inline-flex;gap:.25rem;align-items:center;color:#15634c;background:#e2f6eb;border-radius:1rem;padding:.25rem .6rem;font-weight:700}
+.form {margin-block:.6rem}
+.form button {justify-self:start}
+.form textarea,.form select {font:inherit;max-width:100%;padding:.7rem;border:1px solid var(--color-border-strong);border-radius:.6rem}
+.stars {border:0;padding:0;min-width:0;margin:0}
+.stars label {position:relative;display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer;color:#727d88;font-size:1.8rem}
+.stars input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.stars label:focus-within {outline:2px solid var(--color-primary)}
+.toggle {cursor:pointer;color:var(--color-primary);font-weight:600}

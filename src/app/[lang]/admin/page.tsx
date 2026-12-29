@@ -122,6 +122,7 @@ export default async function AdminPage({ params, searchParams }: {
         <strong><ShieldCheck size={21} />{t("Admin dashboard", "لوحة الإدارة")}</strong>
         <nav aria-label={t("Admin", "الإدارة")}>
           {tabs.map(([key, label, Icon]) => <Link key={key} href={url(key)} aria-current={key === tab ? "page" : undefined}><Icon size={19}/>{label}{key === "events" && waiting > 0 && <b>({waiting})</b>}{key === "reports" && pending > 0 && <b>({pending})</b>}</Link>)}
+          <Link href={"/"+lang+"/admin/reviews"}><Star size={19}/>{lang==="fr"?"Avis sur les services":t("Service reviews","\u062a\u0642\u064a\u064a\u0645\u0627\u062a \u0627\u0644\u062e\u062f\u0645\u0627\u062a")}</Link>
           <Link href={"/"+lang+"/community/manage?view=admin&status=pending"}><ListFilter size={19}/>{hub[lang]} ({await db.$count(communityPosts,eq(communityPosts.status,"pending"))})</Link>
         </nav>
         <Link href={`/${lang}/account`}>{t("My account", "حسابي")}</Link>

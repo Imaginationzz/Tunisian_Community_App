@@ -1,3 +1,4 @@
+import { AppUpdates } from "./AppUpdates";
 import { InstallApp } from "./InstallApp";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/config";
@@ -18,6 +19,7 @@ export function Footer({ locale, dict }: FooterProps) {
             <div className={styles.brandTitle}>{dict.brand.name}</div>
             <p className={styles.note}>{dict.brand.footerNote}</p>
             <InstallApp locale={locale}/>
+            <AppUpdates locale={locale}/>
           </div>
 
           <div>

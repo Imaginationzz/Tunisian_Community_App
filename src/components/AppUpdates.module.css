@@ -1,0 +1,12 @@
+.trigger,.actions,.root strong {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.trigger {cursor:pointer;background:none;color:inherit;border:none;font:inherit;min-height:44px}
+.trigger:hover {text-decoration:underline}
+.notice,.dialog {color:var(--color-text);background:white;border:1px solid var(--color-border);border-radius:1.25rem;padding:1.25rem;box-shadow:0 10px 32px #102f4633;max-height:85dvh;overflow:auto}
+.notice {position:fixed;z-index:48;bottom:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + .75rem);inset-inline:0;margin-inline:auto;width:min(92vw,25rem)}
+.dialog {margin:auto;width:min(92vw,29rem)}
+.dialog::backdrop {background:#102f4699}
+.root p,.root ul {margin-block:.75rem}
+.root ul {padding-inline-start:1.25rem;list-style:disc}
+.root strong {color:var(--color-primary)}
+.root button {min-height:44px}
+.root:has(.dialog[open]) .notice {display:none}

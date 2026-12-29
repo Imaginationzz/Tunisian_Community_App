@@ -8,3 +8,4 @@
 .modal p { margin-block: 1rem; }
 @media (max-width: 350px) { .banner strong { display: none; } }
 @media (display-mode: standalone) { .trigger, .banner { display: none; } }
+.banner:has(~ [data-update-visible="true"]) { display: none; }

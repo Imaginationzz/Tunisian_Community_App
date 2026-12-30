@@ -7,7 +7,7 @@ export function pushKey() {
   return process.env.VAPID_PRIVATE_KEY && process.env.VAPID_SUBJECT ? process.env.VAPID_PUBLIC_KEY : undefined;
 }
 
-export async function sendUpdates(eventId?: string, publication?: { kind: "events" | "giveaways"; id: string; recipients: string[] }) {
+export async function sendUpdates(eventId?: string, publication?: { kind: "events" | "giveaways" | "review-event" | "review-post"; id: string; recipients: string[] }) {
   const publicKey = pushKey();
   if (!publicKey) return;
   const db = getDb();

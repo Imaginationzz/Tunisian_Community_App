@@ -13,6 +13,7 @@ import { getDb, isDatabaseConfigured } from "@/db";
 import { getDirection, isLocale, LOCALES } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerSession } from "@/lib/session";
+import { roleFor } from "@/lib/roles";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -72,6 +73,7 @@ export default async function LocaleLayout({
     >
       <body>
         <Navbar unread={unread}
+          isAdmin={roleFor(session?.user.id) === "admin"}
           locale={lang}
           dict={dict}
           user={

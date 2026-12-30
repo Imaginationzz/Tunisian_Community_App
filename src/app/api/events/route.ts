@@ -1,3 +1,4 @@
+import { notifyAdmins } from "@/lib/admin-notifications";
 import { notifyPublication } from "@/lib/publication";
 import { roleFor } from "@/lib/roles";
 import crypto from "crypto";
@@ -60,5 +61,6 @@ export async function POST(request: Request) {
   });
 
   if (status === "approved") notifyPublication("events", id);
+  else await notifyAdmins("review-event", id, data.title);
   return NextResponse.json({ id, status }, { status: 201 });
 }

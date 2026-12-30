@@ -58,6 +58,15 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
 
 function inboxMessage(row: { id: string; en: string; ar: string }, locale: Locale) {
   const message = locale === "ar" ? row.ar : row.en;
+  const review = /^(review-event|review-post):/.exec(row.id);
+  if (review) {
+    const event = review[1] === "review-event";
+    const queue = event ? "/admin?tab=events&filter=pending" : "/community/manage?view=admin&status=pending";
+    const french = event ? "?v?nement ? approuver" : "Publication ? approuver";
+    return <Link href={"/" + locale + queue}>
+      {locale === "fr" ? row.en.replace(/^[^?]+/, french + " ") : message}
+    </Link>;
+  }
   const match = /^(events|giveaways):([\w-]+):/.exec(row.id);
   if (!match) return message;
   const [, kind, id] = match;

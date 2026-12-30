@@ -41,6 +41,8 @@ function pushLanguage(value) {
 }
 
 function publicationPath(kind, id) {
+  if (kind === "review-event") return "/admin?tab=events&filter=pending";
+  if (kind === "review-post") return "/community/manage?view=admin&status=pending";
   return (kind === "events" || kind === "giveaways") && typeof id === "string" && /^[\w-]+$/.test(id)
     ? "/" + kind + "/" + id : "/account#inbox";
 }
@@ -58,8 +60,15 @@ self.addEventListener("push", event => {
     fr: ["Nouvelle notification communautaire.", "Un nouvel événement a été publié.", "Un nouveau don est disponible."],
     ar: ["لديك إشعار جديد في حومتنا", "تم نشر فعالية جديدة", "هدية جديدة متاحة الآن"],
   };
+  const review = {
+    en: ["An event needs your approval.", "A community post needs your approval."],
+    fr: ["Un événement attend votre approbation.", "Une publication attend votre approbation."],
+    ar: ["فعالية بانتظار موافقتك", "منشور بانتظار موافقتك"],
+  };
+  const body = kind === "review-event" ? review[lang][0] : kind === "review-post" ? review[lang][1]
+    : messages[lang][kind === "events" ? 1 : kind === "giveaways" ? 2 : 0];
   event.waitUntil(self.registration.showNotification("Hometna Ottawa", {
-    body: messages[lang][kind === "events" ? 1 : kind === "giveaways" ? 2 : 0],
+    body,
     icon: "/icon-192.png", lang, dir: lang === "ar" ? "rtl" : "ltr", data: { lang, kind, id },
   }));
 });

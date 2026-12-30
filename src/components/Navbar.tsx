@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { boards, hub } from "@/lib/boards";
 import { usePathname, useRouter } from "next/navigation";
-import { Users, BriefcaseBusiness, Wrench, Building2, CarFront, Bell, BookOpen, CalendarDays, Gift, Info, Search, Globe, Home, Menu, Plus, User, X } from "lucide-react";
+import { ShieldCheck, Users, BriefcaseBusiness, Wrench, Building2, CarFront, Bell, BookOpen, CalendarDays, Gift, Info, Search, Globe, Home, Menu, Plus, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -20,13 +20,14 @@ function NavigationPending() {
 }
 
 interface NavbarProps {
+  isAdmin: boolean;
   unread: number;
   locale: Locale;
   dict: Dictionary;
   user: { id: string; name: string; email: string } | null;
 }
 
-export function Navbar({ locale, dict, user, unread }: NavbarProps) {
+export function Navbar({ locale, dict, user, unread, isAdmin }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -62,6 +63,8 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
 
   const languages = {ar:"العربية", en:"English", fr:"Français"};
 
+  const adminHref = `/${locale}/admin`;
+  const adminLabel = { en: "Admin dashboard", ar: "لوحة الإدارة", fr: "Administration" }[locale];
   const links = [
     { href: `/${locale}/giveaways`, label: dict.nav.giveaways, icon: Gift },
     { href: `/${locale}/requests`, label: dict.nav.requests, icon: Search },
@@ -114,6 +117,12 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
         </nav>
 
         <div className={styles.actions}>
+          {isAdmin && <div className={styles.desktopAuth}>
+            <NavLink href={adminHref} className="btn btn-secondary btn-sm"
+              title={adminLabel} aria-label={adminLabel} aria-current={isActive(adminHref) ? "page" : undefined}>
+              <ShieldCheck size={18} aria-hidden="true" />
+            </NavLink>
+          </div>}
           {user && <NavLink href={`/${locale}/account#inbox`} className={styles.bell} onClick={() => setOpen(false)}
             aria-label={`${locale === "ar" ? "إشعارات غير مقروءة" : "Unread notifications"} (${unread})`}>
             <Bell size={19}/>{unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}
@@ -165,6 +174,11 @@ export function Navbar({ locale, dict, user, unread }: NavbarProps) {
       <div id="site-menu" ref={panel} className={`${styles.mobilePanel} ${open ? styles.mobilePanelOpen : ""}`}>
         <div>
           <nav aria-label={dict.nav.menu} className={styles.mobileLinks}>
+            {isAdmin && <NavLink href={adminHref} className="btn btn-primary"
+              aria-current={isActive(adminHref) ? "page" : undefined} onClick={() => setOpen(false)}>
+              <ShieldCheck size={18} aria-hidden="true" />
+              {adminLabel}
+            </NavLink>}
             {links.map(({icon: Icon, ...link}) => (
               <NavLink
                 key={link.href}

@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyAdmins } from "@/lib/admin-notifications";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
@@ -22,6 +23,7 @@ export async function savePost(form:FormData) {
       eq(posts.board,input.board),ne(posts.status,"closed"))).returning({id:posts.id})
     : await db.insert(posts).values({ ...data,id:crypto.randomUUID(),authorId:actor }).returning({id:posts.id});
   if (!saved) return null;
+  if (status === "pending") await notifyAdmins("review-post", saved.id, input.title);
   revalidateTag("public-boards");
   revalidatePath("/[lang]", "layout");
   return saved.id;

@@ -1,4 +1,6 @@
 import { Reviews } from "@/components/Reviews";
+import { Globe, MapPin } from "lucide-react";
+import { businessLinks } from "@/lib/business-links";
 import { reputations } from "@/lib/review-data";
 import { ServiceProfile } from "../../Service";
 import service from "../../service.module.css";
@@ -21,6 +23,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<{
   const row=await readPost(id,viewer);
   if(!row||row.post.board!==board) notFound();
   const {post:p,name,trusted}=row;
+  const business=board==="businesses"?businessLinks(p.details,p.location):undefined;
   const owner=viewer===p.authorId, admin=roleFor(viewer)==="admin";
   const t=text(lang), root="/"+lang+"/community", path=root+"/"+board;
   const status=expired(p)?"expired":p.status;
@@ -49,12 +52,22 @@ export default async function Page({params,searchParams}:{searchParams:Promise<{
     <article className={s.card}>
       <strong>{categories[p.category][lang]} · {states[status][lang]}</strong>
       <h1 dir="auto">{p.title}</h1>
+      {(business?.website || business?.maps) && <div className={s.businessActions}>
+        {business.website && <a className="btn btn-primary" href={business.website.href} target="_blank" rel="noopener noreferrer nofollow ugc">
+          <Globe size={18} aria-hidden="true"/>{t("Visit Website","زيارة الموقع","Visiter le site")}
+        </a>}
+        {business.maps && <a className="btn btn-secondary" href={business.maps} target="_blank" rel="noopener noreferrer">
+          <MapPin size={18} aria-hidden="true"/>{t("View on Google Maps","عرض على خرائط Google","Voir sur Google Maps")}
+        </a>}
+      </div>}
       {board==="services"?<ServiceProfile stats={stats} post={p} name={name} avatar={row.avatar} lang={lang} contact={contact}/>:<>
       <small><Link href={"/"+lang+"/members/"+p.authorId}>{name}{trusted?" ✓":""}</Link> · {formatDateTime(p.createdAt,lang)}</small>
       {p.photos.length>0&&<Gallery photos={p.photos} title={p.title} locale={lang}/>}
       <p dir="auto">{p.description}</p>
       {p.location&&<strong>{p.location}</strong>}
       <dl>{boards[board].fields.map(k=>{
+        if(business && k==="link") return business.website &&
+          <div className={s.row} key={k}><dt>{t("Website","الموقع الإلكتروني","Site web")}</dt><dd dir="ltr">{business.website.hostname}</dd></div>;
         const v=p.details[k];
         return v&&<div className={s.row} key={k}><dt>{k==="departure"?t("Departure (Ottawa)","المغادرة بتوقيت أوتاوا","Départ (Ottawa)"):fields[k][lang]}</dt>
           <dd>{k==="intent"?categories[v][lang]:k==="departure"?formatDateTime(v,lang):k==="link"?<a href={v} target="_blank" rel="noopener noreferrer nofollow ugc">{new URL(v).hostname} ↗</a>:v}</dd></div>;

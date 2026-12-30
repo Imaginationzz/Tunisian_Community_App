@@ -4,6 +4,10 @@
 .card {border:1px solid var(--color-border);border-radius:1.5rem;padding:clamp(1rem,3vw,1.8rem);background:var(--color-surface,white);gap:.85rem;min-width:0}
 .card svg,.card strong,.row a:not(:global(.btn)),.card a {color:var(--color-primary)}
 .card h2 {font-size:1.3rem}
+.businessActions {display:flex;flex-wrap:wrap;gap:.75rem}
+.businessActions a {flex:1 1 14rem;white-space:normal;text-align:center}
+.businessActions a:global(.btn-primary) {color:var(--color-text-inverse)}
+.businessActions a svg {color:inherit;flex-shrink:0}
 .card p {white-space:pre-wrap}
 .card small,.card dt {color:var(--color-text-muted)}
 .card dd {font-weight:600;margin:0}

@@ -72,7 +72,7 @@ export default function PostForm({lang,board,post,admin,uploads}:{lang:Locale;bo
         if(k==="experience") return <label key={k}>{fields[k][lang]}<input name={k} type="number" min="0" max="99" step="1" defaultValue={value}/></label>;
         if(k==="whatsapp") return <label key={k}>{fields[k][lang]}<input name={k} type="tel" dir="ltr" pattern="[+]?[1-9][0-9]{7,14}" placeholder="+16135550123" defaultValue={value}/></label>;
         const price=k==="rent"||k==="cost";
-        return <label key={k}>{fields[k][lang]}{props.required?" *":""}
+        return <label key={k}>{board==="businesses" && k==="link"?t("Website URL","رابط الموقع الإلكتروني","Adresse du site web"):fields[k][lang]}{props.required?" *":""}
           {k==="intent"?<select {...props} defaultValue={value}>{["offer","request"].map(key=><option key={key} value={key}>{categories[key][lang]}</option>)}</select>:
           k==="departure"?<input {...props} type="datetime-local" value={time} onChange={e=>setTime(e.target.value)}/>:
           <input {...props} defaultValue={value} type={price||k==="seats"?"number":k==="date"?"date":k==="link"?"url":k==="phone"?"tel":"text"}

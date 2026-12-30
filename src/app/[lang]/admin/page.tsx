@@ -13,6 +13,7 @@ import { roleFor } from "@/lib/roles";
 import { getStatusLabel, type ListingType } from "@/lib/constants";
 import { isLocale } from "@/lib/i18n/config";
 import { Controls } from "./controls";
+import { Analytics } from "./Analytics";
 import styles from "./admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -134,6 +135,7 @@ export default async function AdminPage({ params, searchParams }: {
             <Icon size={21}/><strong>{counts[i].toLocaleString(lang)}</strong><span>{label}</span>
           </Link>)}
         </div>}
+        {overview && <Analytics lang={lang} range={query.days}/>}
         {tab === "events" || tab === "announcements" ?
           <Publishing lang={lang} tab={tab} page={page} filter={typeof query.filter === "string" ? query.filter : ""}/> :
         <section className={styles.panel}>

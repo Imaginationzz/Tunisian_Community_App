@@ -1,0 +1,4 @@
+.share, .share span { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.share { margin-block:.75rem; font-size:.9rem; }
+.share span { color:var(--color-text-muted); }
+.share button { min-height:40px; }

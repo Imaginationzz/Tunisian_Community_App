@@ -1,3 +1,4 @@
+import { ShareListing } from "@/components/ShareListing";
 import { Reviews } from "@/components/Reviews";
 import { Globe, MapPin } from "lucide-react";
 import { businessLinks } from "@/lib/business-links";
@@ -52,6 +53,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<{
     <article className={s.card}>
       <strong>{categories[p.category][lang]} · {states[status][lang]}</strong>
       <h1 dir="auto">{p.title}</h1>
+      {status==="approved" && <ShareListing locale={lang} title={p.title}/>}
       {(business?.website || business?.maps) && <div className={s.businessActions}>
         {business.website && <a className="btn btn-primary" href={business.website.href} target="_blank" rel="noopener noreferrer nofollow ugc">
           <Globe size={18} aria-hidden="true"/>{t("Visit Website","زيارة الموقع","Visiter le site")}

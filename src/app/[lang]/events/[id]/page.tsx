@@ -11,6 +11,7 @@ import {
 import { EventOwnerActions } from "@/components/OwnerActions";
 import detailStyles from "@/components/ListingDetail.module.css";
 import { getAreaLabel, getEventCategoryLabel } from "@/lib/constants";
+import { ShareListing } from "@/components/ShareListing";
 import { formatDateTime, isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getEventById } from "@/lib/queries";
@@ -67,6 +68,7 @@ export default async function EventDetailPage({
             </div>
 
             <h1 className={detailStyles.title}>{item.title}</h1>
+            <ShareListing locale={locale} title={item.title}/>
             <p className={detailStyles.description}>{item.description}</p>
           </div>
         </article>

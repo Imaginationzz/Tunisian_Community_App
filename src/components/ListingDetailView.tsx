@@ -1,3 +1,4 @@
+import { ShareListing } from "./ShareListing";
 import { ListingMemberPanel } from "./ListingMemberPanel";
 import { Threads } from "./Threads";
 import { Gallery } from "./Gallery";
@@ -92,6 +93,7 @@ export function ListingDetailView({
             </div>
 
             <h1 className={styles.title}>{item.title}</h1>
+            <ShareListing locale={locale} title={item.title}/>
             {item.description && <p className={styles.description}>{item.description}</p>}
           </div>
         </article>

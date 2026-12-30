@@ -31,6 +31,14 @@
 .panel { padding-inline: clamp(.85rem, 2vw, 1.5rem); overflow-wrap: anywhere; }
 .panel header, .row, .search, .panel footer { padding-block: 1.1rem; justify-content: space-between; flex-wrap: wrap; }
 .panel h2 { font-size: 1.2rem; }
+.analytics { margin-bottom:1.25rem; padding-bottom:1rem; scroll-margin-top:calc(var(--header-height) + 1rem); }
+.analytics nav { display:flex; flex-wrap:wrap; gap:.25rem; }
+.analytics nav a { padding:.5rem; border-radius:.6rem; font-size:.875rem; }
+.analytics nav a[aria-current] { background:var(--color-primary); color:var(--color-text-inverse); }
+.analytics table { width:100%; border-collapse:collapse; font-size:clamp(.78rem,2vw,.95rem); }
+.analytics th,.analytics td { text-align:end; padding:.7rem .2rem; border-top:1px solid var(--color-border); font-variant-numeric:tabular-nums; }
+.analytics th:first-child { text-align:start; width:40%; }
+.analytics th span { display:block; height:.3rem; margin-top:.35rem; background:var(--color-primary); border-radius:1rem; }
 .panel h3 { font-size: 1.05rem; }
 .panel a, .panel summary { color: var(--color-primary); cursor: pointer; }
 .panel a:hover { text-decoration: underline; }

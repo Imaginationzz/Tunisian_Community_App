@@ -44,6 +44,7 @@ export const categories: Record<string, Label> = {
   shared: label("Shared housing","سكن مشترك","Colocation"),
   food: label("Restaurants & cafés","مطاعم ومقاهٍ","Restaurants et cafés"),
   grocery: label("Groceries","مواد غذائية","Épiceries"),
+  bookstore: label("Bookstore","مكتبة لبيع الكتب","Librairie"),
   property: label("Real estate","عقارات","Immobilier"),
   trades: label("Trades & repairs","حرف وصيانة","Métiers et réparation"),
   professional: label("Professional services","خدمات مهنية","Services professionnels"),
@@ -109,7 +110,7 @@ export const boards: Record<Board, BoardSpec> = {
   businesses: {
     name: label("Business directory","دليل الأعمال","Répertoire"),
     summary: label("Tunisian shops and local services","متاجر تونسية وخدمات محلية","Commerces tunisiens et services locaux"),
-    types:["food","grocery","property","trades","professional"], fields:["address","phone","link"], required:[],
+    types:["food","grocery","bookstore","property","trades","professional"], fields:["address","phone","link"], required:[],
   },
   volunteering: {
     name: label("Volunteer help","المساعدة والتطوع","Bénévolat"),

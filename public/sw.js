@@ -1,4 +1,4 @@
-const cacheName = "hometna-public-v2";
+﻿const cacheName = "hometna-public-v2";
 const files = ["/offline/ar.html", "/offline/en.html", "/offline/fr.html", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", event => {
@@ -36,16 +36,36 @@ self.addEventListener("fetch", event => {
   }
 });
 
+function pushLanguage(value) {
+  return value === "en" || value === "fr" ? value : "ar";
+}
+
+function publicationPath(kind, id) {
+  return (kind === "events" || kind === "giveaways") && typeof id === "string" && /^[\w-]+$/.test(id)
+    ? "/" + kind + "/" + id : "/account#inbox";
+}
+
 self.addEventListener("push", event => {
-  const lang = event.data?.text() === "en" ? "en" : "ar";
+  const raw = event.data?.text() || "";
+  let payload = {};
+  if (raw.startsWith("{")) {
+    try { payload = JSON.parse(raw); } catch { /* Use the generic inbox alert. */ }
+  }
+  const lang = pushLanguage(payload.locale || raw);
+  const { kind, id } = payload;
+  const messages = {
+    en: ["You have a new community notification.", "A new event has been published.", "A new giveaway is available."],
+    fr: ["Nouvelle notification communautaire.", "Un nouvel événement a été publié.", "Un nouveau don est disponible."],
+    ar: ["لديك إشعار جديد في حومتنا", "تم نشر فعالية جديدة", "هدية جديدة متاحة الآن"],
+  };
   event.waitUntil(self.registration.showNotification("Hometna Ottawa", {
-    body: lang === "ar" ? "لديك إشعار جديد في حومتنا" : "You have a new community notification.",
-    icon: "/icon-192.png", lang, dir: lang === "ar" ? "rtl" : "ltr", data: { lang },
+    body: messages[lang][kind === "events" ? 1 : kind === "giveaways" ? 2 : 0],
+    icon: "/icon-192.png", lang, dir: lang === "ar" ? "rtl" : "ltr", data: { lang, kind, id },
   }));
 });
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const lang = event.notification.data?.lang === "en" ? "en" : "ar";
-  event.waitUntil(self.clients.openWindow("/" + lang + "/account#inbox"));
+  const { lang, kind, id } = event.notification.data || {};
+  event.waitUntil(self.clients.openWindow("/" + pushLanguage(lang) + publicationPath(kind, id)));
 });

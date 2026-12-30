@@ -13,7 +13,7 @@ export function PushToggle({ locale, publicKey }: { locale: Locale; publicKey: s
   async function sync(sub: PushSubscription, method: string) {
     const response = await fetch("/api/push", {
       method, headers: { "Content-Type": "application/json", "x-hometna-push": "1" },
-      body: JSON.stringify({ ...sub.toJSON(), locale: locale === "fr" ? "en" : locale }),
+      body: JSON.stringify({ ...sub.toJSON(), locale }),
     });
     if (!response.ok) throw new Error();
     if (method === "PUT") return (await response.json()).enabled;

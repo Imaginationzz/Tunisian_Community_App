@@ -44,7 +44,7 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
     {publicKey && <PushToggle locale={locale} publicKey={publicKey}/>}
     {!rows.length && <p>{ar ? "لا توجد إشعارات." : locale === "fr" ? "Aucune notification." : "No notifications yet."}</p>}
     {rows.slice(0,size).map(row => <article key={row.id} data-unread={!row.seen}>
-      <div><p dir="auto">{row[locale === "fr" ? "en" : locale]}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>
+      <div><p dir="auto">{inboxMessage(row, locale)}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>
       {!row.seen && <form action={markRead}>
         <button name="id" value={row.id}>{ar ? "تمت القراءة" : locale === "fr" ? "Marquer comme lu" : "Mark as read"}</button>
       </form>}
@@ -54,4 +54,15 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
       {rows.length > size && <Link href={href(page+1)}>{ar ? "التالي" : locale === "fr" ? "Suivant" : "Next"}</Link>}
     </footer>
   </section>;
+}
+
+function inboxMessage(row: { id: string; en: string; ar: string }, locale: Locale) {
+  const message = locale === "ar" ? row.ar : row.en;
+  const match = /^(events|giveaways):([\w-]+):/.exec(row.id);
+  if (!match) return message;
+  const [, kind, id] = match;
+  const french = kind === "events" ? "Nouvel événement" : "Nouveau don";
+  return <Link href={`/${locale}/${kind}/${id}`}>
+    {locale === "fr" ? row.en.replace(/^[^·]+/, french + " ") : message}
+  </Link>;
 }

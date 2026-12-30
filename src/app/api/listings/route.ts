@@ -1,3 +1,4 @@
+import { notifyPublication } from "@/lib/publication";
 import { revalidateTag } from "next/cache";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
     userId: session.user.id,
   });
 
+  if (data.type === "giveaway") notifyPublication("giveaways", id);
   revalidateTag("public-listings");
   return NextResponse.json({ id, type: data.type }, { status: 201 });
 }

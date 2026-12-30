@@ -1,3 +1,4 @@
+import { notifyPublication } from "@/lib/publication";
 import { roleFor } from "@/lib/roles";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
@@ -58,5 +59,6 @@ export async function POST(request: Request) {
     userId: session.user.id,
   });
 
+  if (status === "approved") notifyPublication("events", id);
   return NextResponse.json({ id, status }, { status: 201 });
 }

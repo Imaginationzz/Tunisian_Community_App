@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyPublication } from "@/lib/publication";
 import { and, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { pushKey, sendUpdates } from "./push";
@@ -17,6 +18,7 @@ export async function manageCommunity(form: FormData) {
   if (!result.rows.length) return false;
   const action = form.get("action");
   const id = form.get("id");
+  if (action === "approve" && typeof id === "string") notifyPublication("events", id);
   if (pushKey() && action !== "withdraw" && (action === "publish" || typeof id === "string")) {
     const eventId = action === "publish" ? undefined : String(id);
     after(() => sendUpdates(eventId).catch(() => console.warn("Push unavailable")));

@@ -15,5 +15,5 @@ export const subscriptionSchema = z.object({
     auth: z.string().regex(/^[a-zA-Z0-9_-]{22}$/),
     p256dh: z.string().regex(/^[a-zA-Z0-9_-]{87}$/),
   }),
-  locale: z.enum(["en", "ar"]),
+  locale: z.enum(["en", "ar", "fr"]),
 });

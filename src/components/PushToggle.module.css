@@ -1,0 +1,19 @@
+.banner {
+  background:var(--color-primary-soft);
+  border-bottom:1px solid var(--color-border);
+}
+.inner {
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  flex-wrap:wrap;
+  padding-block:1rem;
+}
+.inner svg,.copy strong { color:var(--color-primary); }
+.copy { flex:1 1 19rem; }
+.copy p { font-size:.9rem; margin-top:.2rem; }
+@media(max-width:650px) {
+  .inner { gap:.6rem; }
+  .copy { flex-basis:calc(100% - 2.5rem); }
+  .inner button { min-height:44px; white-space:normal; }
+}

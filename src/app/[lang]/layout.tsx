@@ -6,6 +6,8 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Navbar } from "@/components/Navbar";
+import { PushToggle } from "@/components/PushToggle";
+import { pushKey } from "@/lib/push";
 import { VisitTracker } from "@/components/VisitTracker";
 import { inboxFor } from "@/lib/inbox";
 import { notifications } from "@/db/schema";
@@ -63,6 +65,7 @@ export default async function LocaleLayout({
   const dict = getDictionary(lang);
   const dir = getDirection(lang);
   const session = await getServerSession();
+  const publicKey = session ? pushKey() : undefined;
   const unread = session ? await getDb().$count(notifications,
     and(inboxFor(session.user.id), eq(notifications.seen, false))) : 0;
   const isDemo = !isDatabaseConfigured();
@@ -88,6 +91,8 @@ export default async function LocaleLayout({
               : null
           }
         />
+        {session && publicKey && <PushToggle key={session.user.id} userId={session.user.id}
+          locale={lang} publicKey={publicKey} prompt/>}
         {isDemo && <DemoBanner dict={dict} />}
         <main>{children}</main>
         <Footer locale={lang} dict={dict} />

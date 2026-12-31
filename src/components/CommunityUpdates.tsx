@@ -50,7 +50,7 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
         <button name="id" value="all">{ar ? "تحديد الكل كمقروء" : locale === "fr" ? "Tout marquer comme lu" : "Mark all as read"}</button>
       </form>}
     </header>
-    {publicKey && <PushToggle locale={locale} publicKey={publicKey}/>}
+    {publicKey && <PushToggle userId={userId} locale={locale} publicKey={publicKey}/>}
     {ready && <FollowTopics lang={locale} selected={preferences?.topics ?? defaults}/>}
     {!rows.length && <p>{ar ? "لا توجد إشعارات." : locale === "fr" ? "Aucune notification." : "No notifications yet."}</p>}
     {rows.slice(0,size).map(row => <article key={row.id} data-unread={!row.seen}>

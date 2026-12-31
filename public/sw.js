@@ -1,5 +1,5 @@
-﻿const cacheName = "hometna-public-v2";
-const files = ["/offline/ar.html", "/offline/en.html", "/offline/fr.html", "/icon-192.png", "/icon-512.png"];
+﻿const cacheName = "hometna-public-v3";
+const files = ["/offline/ar.html", "/offline/en.html", "/offline/fr.html", "/icon-192.png?v=2", "/icon-512.png?v=2"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
@@ -31,7 +31,7 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(cacheName);
       return await cache.match("/offline/" + lang + ".html") || Response.error();
     }));
-  } else if (files.includes(url.pathname) && !url.search) {
+  } else if (files.includes(url.pathname + url.search)) {
     event.respondWith(caches.open(cacheName).then(async cache => await cache.match(request) || fetch(request)));
   }
 });
@@ -69,7 +69,7 @@ self.addEventListener("push", event => {
     : messages[lang][kind === "events" ? 1 : kind === "giveaways" ? 2 : 0];
   event.waitUntil(self.registration.showNotification("Hometna Ottawa", {
     body,
-    icon: "/icon-192.png", lang, dir: lang === "ar" ? "rtl" : "ltr", data: { lang, kind, id },
+    icon: "/icon-192.png?v=2", lang, dir: lang === "ar" ? "rtl" : "ltr", data: { lang, kind, id },
   }));
 });
 

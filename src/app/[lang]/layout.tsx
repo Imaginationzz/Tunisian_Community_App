@@ -43,7 +43,7 @@ export async function generateMetadata({
     description: dict.home.heroSubtitle,
     manifest: "/manifest.webmanifest",
     appleWebApp: { capable: true, title: "Hometna Ottawa", statusBarStyle: "default" },
-    icons: { apple: [{ url: "/icon-180.png", sizes: "180x180" }] },
+    icons: { apple: [{ url: "/icon-180.png?v=2", sizes: "180x180" }] },
   };
 }
 

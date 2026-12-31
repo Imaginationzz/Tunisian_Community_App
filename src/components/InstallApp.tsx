@@ -73,7 +73,7 @@ export function InstallApp({ locale }: { locale: Locale }) {
       "Choose Install app from your browser menu if available, or open this site on your phone.");
   return <>
     {!hidden && path === "/" + locale && device !== "desktop" && <div className={styles.banner}>
-      <img src="/icon-192.png" alt="" width="42" height="42"/>
+      <img src="/icon-192.png?v=2" alt="" width="42" height="42"/>
       <strong>{ar ? "حومتنا" : "Hometna"}</strong>
       <button className="btn btn-primary btn-sm" onClick={install}>{label}</button>
       <button type="button" className={styles.close} aria-label={ar ? "إغلاق" : "Dismiss"} onClick={() => {
@@ -83,7 +83,7 @@ export function InstallApp({ locale }: { locale: Locale }) {
     </div>}
     <button className={styles.trigger} onClick={install}><Download size={16}/>{label}</button>
     <dialog ref={dialog} className={styles.modal} aria-labelledby="install-heading">
-      <img src="/icon-192.png" width="56" height="56" alt=""/>
+      <img src="/icon-192.png?v=2" width="56" height="56" alt=""/>
       <h2 id="install-heading">{label}</h2>
       <p>{locale !== "fr" ? instructions : device === "ios"
         ? "Dans Safari, touchez Partager, puis Sur l’écran d’accueil et Ajouter."

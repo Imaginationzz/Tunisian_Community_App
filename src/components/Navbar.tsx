@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
-import { boards, hub } from "@/lib/boards";
+import { boardKeys, boards, hub } from "@/lib/boards";
 import { usePathname, useRouter } from "next/navigation";
-import { ShieldCheck, Users, BriefcaseBusiness, Wrench, Building2, CarFront, Bell, BookOpen, CalendarDays, Gift, Info, Search, Globe, Home, Menu, Plus, User, X } from "lucide-react";
+import { ShieldCheck, Store, MessagesSquare, Users, BriefcaseBusiness, Wrench, Building2, CarFront, Bell, BookOpen, CalendarDays, Gift, Info, Search, Globe, Home, Menu, Plus, User, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -74,13 +74,13 @@ export function Navbar({ locale, dict, user, unread, isAdmin }: NavbarProps) {
   ];
 
   const community = `/${locale}/community`;
-  const boardIcons = { jobs: BriefcaseBusiness, services: Wrench, housing: Building2, rides: CarFront };
+  const boardIcons = { jobs: BriefcaseBusiness, services: Wrench, housing: Building2, rides: CarFront, businesses: Store, discussions: MessagesSquare };
   const shortcuts = [
     { href: `/${locale}`, icon: Home, label: { en: "Home", ar: "الرئيسية", fr: "Accueil" }[locale] },
     { href: community, icon: Users, label: hub[locale] },
-    ...(["jobs", "services", "housing", "rides"] as const).map(key => ({
+    ...boardKeys.map(key => ({
       href: `${community}/${key}`,
-      icon: boardIcons[key], label: boards[key].name[locale],
+      icon: boardIcons[key], label: key === "businesses" && locale === "en" ? "Businesses" : boards[key].name[locale],
     })),
   ];
 

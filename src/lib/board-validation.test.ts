@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boards,boardKeys,categories } from "./boards";
+import { boards,boardKeys,categories,isBoard,isActiveBoard } from "./boards";
 import { parsePost } from "./board-validation";
 
 function parse(values:Record<string,string>,photos:string[]=[]){
@@ -9,6 +9,14 @@ function parse(values:Record<string,string>,photos:string[]=[]){
   for(const src of photos) data.append("photo",src);
   return parsePost(data,"alice",new Date("2030-01-01T00:00:00Z"));
 }
+
+test("retired boards keep existing post links but reject new submissions",()=>{
+  for(const board of ["volunteering","students","travel"] as const){
+    assert.ok(isBoard(board));
+    assert.equal(isActiveBoard(board),false);
+    assert.equal(parse({board,category:boards[board].types[0],destination:"Tunis",departure:"2030-02-01T12:00:00Z"}),null);
+  }
+});
 
 test("Each board accepts its own categories and ignores client-controlled approval",()=>{
   for(const board of boardKeys) {

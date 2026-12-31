@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Briefcase,House,Car,Store,HeartHandshake,GraduationCap,Plane,MessagesSquare,Wrench } from "lucide-react";
+import { Briefcase,House,Car,Store,MessagesSquare,Wrench } from "lucide-react";
 import { isLocale } from "@/lib/i18n/config";
 import { boardKeys,boards,hub,text } from "@/lib/boards";
 import s from "./board.module.css";
 
-const icons = {jobs:Briefcase,services:Wrench,housing:House,rides:Car,businesses:Store,volunteering:HeartHandshake,students:GraduationCap,travel:Plane,discussions:MessagesSquare};
+const icons = {jobs:Briefcase,services:Wrench,housing:House,rides:Car,businesses:Store,discussions:MessagesSquare};
 export default async function Hub({params}:{params:Promise<{lang:string}>}) {
   const {lang}=await params;
   if(!isLocale(lang)) notFound();

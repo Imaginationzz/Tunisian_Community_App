@@ -11,7 +11,7 @@ import { Gallery } from "@/components/Gallery";
 import { formatDateTime,isLocale } from "@/lib/i18n/config";
 import { getServerSession } from "@/lib/session";
 import { roleFor } from "@/lib/roles";
-import { boards,categories,fields,isBoard,states,text } from "@/lib/boards";
+import { boards,categories,fields,isActiveBoard,isBoard,states,text } from "@/lib/boards";
 import { expired,readPost,readReplies } from "@/lib/board-data";
 import Action from "../../Action";
 import s from "../../board.module.css";
@@ -48,7 +48,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<{
     {!reply.participantId&&(admin||reply.authorId===viewer)&&<Action lang={lang} id={reply.id} action="removeComment" label={t("Delete comment","حذف التعليق","Supprimer le commentaire")}/>}
   </div>;
   return <div className={"container page-section "+s.narrow}>
-    <div className={s.row}><Link href={path}>{boards[board].name[lang]}</Link>
+    <div className={s.row}><Link href={isActiveBoard(board)?path:root}>{boards[board].name[lang]}</Link>
       {admin&&<Link href={root+"/manage?view=admin&status=pending"}>{t("Review queue","قائمة المراجعة","À examiner")}</Link>}</div>
     <article className={s.card}>
       <strong>{categories[p.category][lang]} · {states[status][lang]}</strong>
@@ -75,7 +75,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<{
           <dd>{k==="intent"?categories[v][lang]:k==="departure"?formatDateTime(v,lang):k==="link"?<a href={v} target="_blank" rel="noopener noreferrer nofollow ugc">{new URL(v).hostname} ↗</a>:v}</dd></div>;
       })}</dl></>}
       <div className={s.row}>
-        {owner&&p.status!=="closed"&&<Link href={path+"/new?edit="+id}>{t("Edit","تعديل","Modifier")}</Link>}
+        {owner&&isActiveBoard(board)&&p.status!=="closed"&&<Link href={path+"/new?edit="+id}>{t("Edit","تعديل","Modifier")}</Link>}
         {admin&&status==="pending"&&<>
           <Action {...props} action="approve" label={t("Approve","قبول","Approuver")}/>
           <Action {...props} action="reject" label={t("Reject","رفض","Refuser")}/>

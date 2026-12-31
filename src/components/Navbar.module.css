@@ -131,14 +131,17 @@
 .shortcuts a:hover { background: var(--color-primary-soft); }
 .shortcuts a[aria-current] { background: var(--color-primary); color: white; }
 
-@media (max-width: 850px) {
-  .shortcuts { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.2rem; }
+@media (max-width: 1200px) {
+  .shortcuts { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:.2rem; }
   .shortcuts a { flex-direction:column; gap:.2rem; padding:.2rem; font-size:.8rem; }
 }
-@media (max-width: 540px) {
-  .shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media (max-width: 850px) {
+  .shortcuts { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .shortcuts a { flex-direction:row; gap:.32rem; font-size:clamp(.75rem,3.4vw,.875rem); }
   .shortcuts svg { width:16px; }
+}
+@media (max-width: 540px) {
+  .shortcuts a { flex-direction:column; font-size:clamp(.68rem, 2.8vw, .8rem); gap:.15rem; overflow-wrap:anywhere; }
 }
 
 .mobilePanel {

@@ -13,9 +13,13 @@ export const states: Record<string,Label> = {
 };
 
 export const offerService = label("Offer a service","أضف خدمتك","Proposer un service");
-export const boardKeys = ["jobs","services","housing","rides","businesses","volunteering","students","travel","discussions"] as const;
-export type Board = typeof boardKeys[number];
+export const boardKeys = ["jobs","services","housing","rides","businesses","discussions"] as const;
+// Keep retired board metadata available for existing posts and messages.
+export type Board = typeof boardKeys[number] | "volunteering" | "students" | "travel";
 export function isBoard(value: string): value is Board {
+  return Object.hasOwn(boards, value);
+}
+export function isActiveBoard(value: string): value is typeof boardKeys[number] {
   return boardKeys.some(key => key === value);
 }
 

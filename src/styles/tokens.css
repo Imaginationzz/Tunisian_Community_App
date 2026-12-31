@@ -88,5 +88,5 @@ html[lang="en"] {
   --font-sans: var(--font-en);
 }
 
-@media (max-width: 850px) { :root { --shortcut-height: 66px; } }
-@media (max-width: 540px) { :root { --shortcut-height: 105px; } }
+@media (max-width: 1200px) { :root { --shortcut-height: 66px; } }
+@media (max-width: 850px) { :root { --shortcut-height: 105px; } }

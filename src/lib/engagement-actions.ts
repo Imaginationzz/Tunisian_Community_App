@@ -1,7 +1,7 @@
 "use server";
 
 import { notifyPublication } from "@/lib/publication";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { after } from "next/server";
 import { pushKey, sendUpdates } from "./push";
 import { revalidatePath } from "next/cache";
@@ -28,12 +28,18 @@ export async function manageCommunity(form: FormData) {
 }
 
 export async function markRead(form: FormData) {
-  const session = await getServerSession();
   const id = form.get("id");
-  if (!session?.user.id || typeof id !== "string" || !id) return;
-  await getDb().update(notifications).set({ seen: true }).where(and(
+  if (typeof id === "string" && id) await markInboxRead(id === "all" ? "all" : [id]);
+}
+
+export async function markInboxRead(ids: string[] | "all") {
+  if (ids !== "all" && (!Array.isArray(ids) || !ids.length || ids.length > 8 ||
+    ids.some(id => typeof id !== "string" || !id))) return;
+  const session = await getServerSession();
+  if (!session?.user.id) return;
+  const changed = await getDb().update(notifications).set({ seen: true }).where(and(
     eq(notifications.userId, session.user.id), eq(notifications.seen, false),
-    id === "all" ? undefined : eq(notifications.id, id)
-  ));
-  revalidatePath("/[lang]", "layout");
+    ids === "all" ? undefined : inArray(notifications.id, ids)
+  )).returning({ id: notifications.id });
+  if (changed.length) revalidatePath("/[lang]", "layout");
 }

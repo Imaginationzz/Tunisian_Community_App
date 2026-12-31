@@ -1,5 +1,6 @@
 import { pushKey } from "@/lib/push";
 import { PushToggle } from "./PushToggle";
+import { InboxLink, InboxRead } from "./InboxRead";
 import Link from "next/link";
 import { Bell, Megaphone } from "lucide-react";
 import { desc } from "drizzle-orm";
@@ -35,6 +36,7 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
     .orderBy(desc(notifications.createdAt), notifications.id).limit(size + 1).offset((page - 1) * size);
   const href = (n: number) => `/${locale}/account?inbox=${n}#inbox`;
   return <section id="inbox" className={styles.inbox}>
+    <InboxRead ids={rows.slice(0,size).filter(row => !row.seen).map(row => row.id)}/>
     <header>
       <h2><Bell size={21}/>{ar ? "الإشعارات" : "Notifications"}</h2>
       {!!rows.length && <form action={markRead}>
@@ -56,22 +58,22 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
   </section>;
 }
 
-function inboxMessage(row: { id: string; en: string; ar: string }, locale: Locale) {
+function inboxMessage(row: { id: string; en: string; ar: string; seen: boolean }, locale: Locale) {
   const message = locale === "ar" ? row.ar : row.en;
   const review = /^(review-event|review-post):/.exec(row.id);
   if (review) {
     const event = review[1] === "review-event";
     const queue = event ? "/admin?tab=events&filter=pending" : "/community/manage?view=admin&status=pending";
-    const french = event ? "?v?nement ? approuver" : "Publication ? approuver";
-    return <Link href={"/" + locale + queue}>
-      {locale === "fr" ? row.en.replace(/^[^?]+/, french + " ") : message}
-    </Link>;
+    const french = event ? "Événement à approuver" : "Publication à approuver";
+    return <InboxLink id={row.seen ? undefined : row.id} href={"/" + locale + queue}>
+      {locale === "fr" ? row.en.replace(/^[^·]+/, french + " ") : message}
+    </InboxLink>;
   }
   const match = /^(events|giveaways):([\w-]+):/.exec(row.id);
   if (!match) return message;
   const [, kind, id] = match;
   const french = kind === "events" ? "Nouvel événement" : "Nouveau don";
-  return <Link href={`/${locale}/${kind}/${id}`}>
+  return <InboxLink id={row.seen ? undefined : row.id} href={`/${locale}/${kind}/${id}`}>
     {locale === "fr" ? row.en.replace(/^[^·]+/, french + " ") : message}
-  </Link>;
+  </InboxLink>;
 }

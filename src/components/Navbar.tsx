@@ -124,6 +124,9 @@ export function Navbar({ locale, dict, user, unread, isAdmin }: NavbarProps) {
             </NavLink>
           </div>}
           {user && <NavLink href={`/${locale}/account#inbox`} className={styles.bell} onClick={() => setOpen(false)}
+            onNavigate={() => {
+              if (pathname === `/${locale}/account` && !location.search) window.dispatchEvent(new Event("inbox-open"));
+            }}
             aria-label={`${locale === "ar" ? "إشعارات غير مقروءة" : "Unread notifications"} (${unread})`}>
             <Bell size={19}/>{unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}
           </NavLink>}

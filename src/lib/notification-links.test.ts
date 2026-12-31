@@ -16,6 +16,7 @@ test("phone notifications open the localized review queue, publication or inbox"
     for (const [kind, path] of Object.entries({
       "review-event": "/admin?tab=events&filter=pending",
       "review-post": "/community/manage?view=admin&status=pending",
+      requests: "/requests/abc", jobs: "/community/jobs/abc", businesses: "/community/businesses/abc",
       events: "/events/abc", giveaways: "/giveaways/abc", "": "/account#inbox",
     })) {
       const raw = kind ? JSON.stringify({ locale, kind, id: "abc" }) : locale;

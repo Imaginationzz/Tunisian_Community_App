@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { boardKeys, boards } from "./boards";
+import { parsePoint } from "./points";
 
 const base = z.object({
   board: z.enum(boardKeys),
@@ -15,6 +16,11 @@ export function parsePost(data: FormData, actor: string, now = new Date()) {
   const spec = boards[board];
   if (!spec.types.includes(category) || (!location && board !== "discussions")) return null;
   const details: Record<string,string> = {};
+  const pin=data.get("pin");
+  if(pin && (board==="businesses"||board==="services")) {
+    if(typeof pin!=="string"||!parsePoint(pin)) return null;
+    details.pin=pin;
+  }
   let expiresAt: Date | null = null;
   for (const key of spec.fields) {
     const raw = data.get(key);

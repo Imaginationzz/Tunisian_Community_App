@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { Post } from "@/lib/board-data";
 import { savePost } from "@/lib/board-actions";
 import s from "./board.module.css";
+import dynamic from "next/dynamic";
+const PinPicker=dynamic(()=>import("@/components/CommunityMap").then(m=>m.PinPicker),{ssr:false});
 
 export default function PostForm({lang,board,post,admin,uploads}:{lang:Locale;board:Board;post?:Post;admin:boolean;uploads:boolean}) {
   const t=text(lang), spec=boards[board], path="/"+lang+"/community/"+board;
@@ -59,6 +61,7 @@ export default function PostForm({lang,board,post,admin,uploads}:{lang:Locale;bo
     }}>
       {!admin&&<p>{t("New and edited posts need admin approval.","تخضع المنشورات الجديدة والمعدلة لمراجعة الإدارة.","Les publications nouvelles ou modifiées sont soumises à approbation.")}</p>}
       <input type="hidden" name="board" value={board}/>
+      {(board==="businesses"||board==="services")&&<PinPicker lang={lang} value={post?.details.pin}/>}
       {post&&<input type="hidden" name="id" value={post.id}/>}
       <label>{t("Title","العنوان","Titre")} *<input required minLength={3} maxLength={120} name="title" defaultValue={post?.title}/></label>
       <label>{t("Type","النوع","Type")} *<select name="category" defaultValue={post?.category}>{spec.types.map(k=><option key={k} value={k}>{categories[k][lang]}</option>)}</select></label>

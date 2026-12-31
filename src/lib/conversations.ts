@@ -15,11 +15,11 @@ export type ConversationRow = {
 
 export const conversationPageSize = 20;
 
-export function conversationQuery(viewer: string, page: number, filter: string, item: string, member: string) {
+export function conversationQuery(viewer: string, page: number, filter: string, item: string, member: string, latestOnly=false) {
   if (!viewer) throw new Error("Sign in required");
   const detail = item && member;
   // Apply membership before grouping or selecting a thread, including for admins.
-  return sql`
+  const visible = sql`
     WITH visible AS (
       SELECT l.type AS kind, l.id AS item, m.member_id AS member, l.title, '' AS board,
         CASE WHEN l.user_id=${viewer} THEN m.member_id ELSE l.user_id END AS peer,
@@ -33,7 +33,14 @@ export function conversationQuery(viewer: string, page: number, filter: string, 
       FROM community_replies r JOIN community_posts p ON p.id=r.post_id
       WHERE r.participant_id IS NOT NULL AND (p.author_id=${viewer} OR r.participant_id=${viewer})
         AND p.status='approved' AND (p.expires_at IS NULL OR p.expires_at>now())
-    ), selected AS (
+    )`;
+  if(latestOnly) return sql`${visible}
+    SELECT id FROM visible WHERE true
+      ${filter ? sql`AND kind=${filter}` : sql``}
+      ${item ? sql`AND item=${item}` : sql``}
+      ${member ? sql`AND member=${member}` : sql``}
+    ORDER BY sent DESC,id DESC,kind LIMIT 1`;
+  return sql`${visible}, selected AS (
       SELECT ${detail ? sql`*` : sql`DISTINCT ON (kind,item,member) *`}
       FROM visible
       WHERE true ${filter ? sql`AND kind=${filter}` : sql``}

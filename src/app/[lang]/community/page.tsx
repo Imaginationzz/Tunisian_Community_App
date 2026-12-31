@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { Discover } from "@/components/Discover";
 import { Briefcase,House,Car,Store,MessagesSquare,Wrench } from "lucide-react";
 import { isLocale } from "@/lib/i18n/config";
 import { boardKeys,boards,hub,text } from "@/lib/boards";
@@ -14,6 +15,7 @@ export default async function Hub({params}:{params:Promise<{lang:string}>}) {
     <div className={s.row}><h1>{hub[lang]}</h1>
       <Link className="btn btn-primary" href={root+"/manage"}>{t("My posts and messages","منشوراتي ورسائلي","Mes publications et messages")}</Link>
     </div>
+    <Discover lang={lang}/>
     <div className={s.grid}>{boardKeys.map(key=>{
       const Icon=icons[key], spec=boards[key];
       return <Link key={key} href={root+"/"+key} className={s.card}>

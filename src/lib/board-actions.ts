@@ -1,6 +1,7 @@
 "use server";
 
 import { notifyAdmins } from "@/lib/admin-notifications";
+import { notifyPublication } from "./publication";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getDb } from "@/db";
@@ -24,6 +25,7 @@ export async function savePost(form:FormData) {
     : await db.insert(posts).values({ ...data,id:crypto.randomUUID(),authorId:actor }).returning({id:posts.id});
   if (!saved) return null;
   if (status === "pending") await notifyAdmins("review-post", saved.id, input.title);
+  else if (!id) notifyPublication(input.board, saved.id);
   revalidateTag("public-boards");
   revalidatePath("/[lang]", "layout");
   return saved.id;
@@ -91,6 +93,7 @@ export async function boardAction(form:FormData) {
       SELECT ${crypto.randomUUID()},${actor},id,${"community."+action} FROM changed RETURNING id`);
     if (!result.rows.length) return false;
   }
+  if (action === "approve") notifyPublication("community", id);
   revalidateTag("public-boards");
   revalidatePath("/[lang]","layout");
   return true;

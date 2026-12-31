@@ -10,6 +10,16 @@ function parse(values:Record<string,string>,photos:string[]=[]){
   return parsePost(data,"alice",new Date("2030-01-01T00:00:00Z"));
 }
 
+test("only businesses and services can share valid map pins",()=>{
+  const pin="45.4215,-75.6972";
+  for(const board of ["services","businesses"] as const){
+    const category=boards[board].types[0];
+    assert.equal(parse({board,category,pin})?.details.pin,pin);
+    assert.equal(parse({board,category,pin:"500,200"}),null);
+  }
+  assert.equal(parse({board:"jobs",category:"full",employer:"Local",pin})?.details.pin,undefined);
+});
+
 test("retired boards keep existing post links but reject new submissions",()=>{
   for(const board of ["volunteering","students","travel"] as const){
     assert.ok(isBoard(board));

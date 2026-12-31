@@ -39,6 +39,11 @@ export const user = pgTable("user", {
   bio: text("bio").notNull().default(""),
 });
 
+export const notificationPreferences = pgTable("notification_preferences", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  topics: text("topics").array().notNull(),
+});
+
 export const session = pgTable("session", {
   id: text("id").primaryKey(),
   expiresAt: timestamp("expires_at").notNull(),

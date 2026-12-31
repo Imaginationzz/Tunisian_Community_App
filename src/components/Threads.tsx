@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
+import { LiveMessages } from "./LiveMessages";
 import { interests, listings, messages, user } from "@/db/schema";
 import { formatDateTime, type Locale } from "@/lib/i18n/config";
 import { ExchangeForm } from "./ExchangeForm";
@@ -36,6 +37,7 @@ export async function Threads({ listing, viewer, locale }: {listing:string; view
   history.forEach(m=>participants.set(m.member,m.name));
   if (!owner) participants.set(viewer,t("Private messages","الرسائل الخاصة","Messages privés"));
   return <section id="messages" className={styles.threads}>
+    <LiveMessages lang={locale} kind={item.type} item={listing} latest={history.at(-1)?.id??""}/>
     {owner && <h3>{t("Private conversations","المحادثات الخاصة","Conversations privées")} ({participants.size})</h3>}
     {!owner && item.type === "giveaway" && item.recipient !== viewer && (people.length > 0 || available) &&
       <ExchangeForm listing={listing} member={viewer} locale={locale} action={people.length ? "leave" : "join"}/>}

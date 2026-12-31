@@ -41,6 +41,11 @@ function pushLanguage(value) {
 }
 
 function publicationPath(kind, id) {
+  if (typeof id === "string" && /^[\w-]+$/.test(id)) {
+    if (kind === "requests") return "/requests/" + id;
+    if (["jobs","services","housing","rides","businesses","discussions"].includes(kind))
+      return "/community/" + kind + "/" + id;
+  }
   if (kind === "review-event") return "/admin?tab=events&filter=pending";
   if (kind === "review-post") return "/community/manage?view=admin&status=pending";
   return (kind === "events" || kind === "giveaways") && typeof id === "string" && /^[\w-]+$/.test(id)

@@ -1,5 +1,6 @@
 import { ShareListing } from "@/components/ShareListing";
 import { Reviews } from "@/components/Reviews";
+import { LiveMessages } from "@/components/LiveMessages";
 import { Globe, MapPin } from "lucide-react";
 import { businessLinks } from "@/lib/business-links";
 import { reputations } from "@/lib/review-data";
@@ -48,6 +49,8 @@ export default async function Page({params,searchParams}:{searchParams:Promise<{
     {!reply.participantId&&(admin||reply.authorId===viewer)&&<Action lang={lang} id={reply.id} action="removeComment" label={t("Delete comment","حذف التعليق","Supprimer le commentaire")}/>}
   </div>;
   return <div className={"container page-section "+s.narrow}>
+    {viewer&&status==="approved"&&<LiveMessages lang={lang} kind="community" item={id}
+      latest={replies.filter(r=>r.reply.participantId).at(-1)?.reply.id??""}/>}
     <div className={s.row}><Link href={isActiveBoard(board)?path:root}>{boards[board].name[lang]}</Link>
       {admin&&<Link href={root+"/manage?view=admin&status=pending"}>{t("Review queue","قائمة المراجعة","À examiner")}</Link>}</div>
     <article className={s.card}>

@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     userId: session.user.id,
   });
 
-  if (data.type === "giveaway") notifyPublication("giveaways", id);
+  notifyPublication(data.type === "giveaway" ? "giveaways" : "requests", id);
   revalidateTag("public-listings");
   return NextResponse.json({ id, type: data.type }, { status: 201 });
 }

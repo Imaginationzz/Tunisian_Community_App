@@ -3,7 +3,11 @@ import { PushToggle } from "./PushToggle";
 import { InboxLink, InboxRead } from "./InboxRead";
 import Link from "next/link";
 import { Bell, Megaphone } from "lucide-react";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import { FollowTopics } from "./FollowTopics";
+import { defaults, isTopic, topicPath, topicName } from "@/lib/topics";
+import { preferencesReady } from "@/lib/preferences";
+import { notificationPreferences } from "@/db/schema";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { announcements, notifications } from "@/db/schema";
 import { activeAnnouncements, inboxFor } from "@/lib/inbox";
@@ -32,6 +36,9 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
   const ar = locale === "ar";
   const publicKey = pushKey();
   const size = 8;
+  const ready = await preferencesReady();
+  const [preferences] = ready ? await getDb().select().from(notificationPreferences)
+    .where(eq(notificationPreferences.userId,userId)) : [];
   const rows = await getDb().select().from(notifications).where(inboxFor(userId))
     .orderBy(desc(notifications.createdAt), notifications.id).limit(size + 1).offset((page - 1) * size);
   const href = (n: number) => `/${locale}/account?inbox=${n}#inbox`;
@@ -44,6 +51,7 @@ export async function Inbox({ userId, locale, page }: { userId: string; locale: 
       </form>}
     </header>
     {publicKey && <PushToggle locale={locale} publicKey={publicKey}/>}
+    {ready && <FollowTopics lang={locale} selected={preferences?.topics ?? defaults}/>}
     {!rows.length && <p>{ar ? "لا توجد إشعارات." : locale === "fr" ? "Aucune notification." : "No notifications yet."}</p>}
     {rows.slice(0,size).map(row => <article key={row.id} data-unread={!row.seen}>
       <div><p dir="auto">{inboxMessage(row, locale)}</p><small>{formatDateTime(row.createdAt,locale)}</small></div>
@@ -69,11 +77,11 @@ function inboxMessage(row: { id: string; en: string; ar: string; seen: boolean }
       {locale === "fr" ? row.en.replace(/^[^·]+/, french + " ") : message}
     </InboxLink>;
   }
-  const match = /^(events|giveaways):([\w-]+):/.exec(row.id);
-  if (!match) return message;
+  const match = /^([a-z]+):([\w-]+):/.exec(row.id);
+  if (!match || !isTopic(match[1])) return message;
   const [, kind, id] = match;
-  const french = kind === "events" ? "Nouvel événement" : "Nouveau don";
-  return <InboxLink id={row.seen ? undefined : row.id} href={`/${locale}/${kind}/${id}`}>
+  const french = kind === "events" ? "Nouvel événement" : kind==="giveaways"?"Nouveau don":topicName(match[1],"fr");
+  return <InboxLink id={row.seen ? undefined : row.id} href={`/${locale}/${topicPath(match[1])}/${id}`}>
     {locale === "fr" ? row.en.replace(/^[^·]+/, french + " ") : message}
   </InboxLink>;
 }

@@ -12,6 +12,22 @@ A bilingual (**Arabic RTL** & **English LTR**) community web app for Tunisians i
 - **My Account (`/[lang]/account`)**: Manage your giveaways, requests, and events.
 - **Preview Mode**: If `DATABASE_URL` is not configured yet, the app automatically displays sample bilingual data so you can explore the full UI right away.
 
+## Search, maps, messages and notification preferences
+
+Run `notification-preferences.sql` once per Neon branch. Until then, the follow controls stay
+hidden and only giveaways and events use the existing publication alerts. Members can
+change these defaults in Account → Notifications. An empty selection mutes publication
+alerts. Private messages, moderation and announcements remain independent.
+
+Search and map pages are at `/[lang]/search` and `/[lang]/map`. Businesses and service
+providers may place a public pin when adding or editing a post. Older posts remain
+listed without pins. Leaflet requests tiles from OpenStreetMap. Nearby sorting uses
+browser location on request and does not save the user's location to Hometna.
+
+Private chats use server-sent events at `/api/messages/live` with a database check every
+three seconds per visible chat or listing and automatic reconnects. Hosts must support
+streaming without buffering. Check connection and database usage as traffic grows.
+
 ## Visit analytics
 
 Apply `visits-migration.sql` once per Neon branch before deploying visit tracking.

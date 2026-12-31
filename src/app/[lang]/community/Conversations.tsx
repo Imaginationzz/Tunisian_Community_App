@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { getDb } from "@/db";
+import { LiveMessages } from "@/components/LiveMessages";
 import { text } from "@/lib/boards";
 import { param, type Search } from "@/lib/board-data";
 import { formatDateTime, type Locale } from "@/lib/i18n/config";
@@ -34,6 +35,7 @@ export default async function Conversations({viewer,lang,query,page}:{
   const title=t("Private messages","الرسائل الخاصة","Messages privés");
   return <section className={s.stack} style={{overflowWrap:"anywhere"}}>
     <h1>{title}</h1>
+    {page===1&&<LiveMessages lang={lang} latest={first?.id??""} kind={filter} item={detail?item:""} member={detail?member:""}/>}
     {detail?<Link href={href({})}>{t("All conversations","كل المحادثات","Toutes les conversations")}</Link>:
       <nav className={s.row} aria-label={title}>
         {Object.entries({"":t("All","الكل","Tout"),...labels}).map(([key,label])=>

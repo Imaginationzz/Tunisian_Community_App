@@ -10,3 +10,9 @@
 .inbox small { color: var(--color-text-muted); }
 .inbox a, .inbox button { cursor: pointer; color: var(--color-primary); background: transparent; border: none; font: inherit; font-weight: 600; }
 .inbox button:hover { text-decoration: underline; }
+.follow {margin-block:1rem;padding:1rem;background:var(--color-primary-soft);border-radius:1rem}
+.follow summary {cursor:pointer;font-weight:700;color:var(--color-primary)}
+.follow p {margin-top:.75rem}
+.follow fieldset {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));border:0;padding:1rem 0;gap:.8rem}
+.follow label {display:flex;align-items:center;gap:.6rem;cursor:pointer}
+.follow input {width:1.15rem;height:1.15rem;accent-color:var(--color-primary)}

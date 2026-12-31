@@ -2,26 +2,23 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sendUpdates } from "./push";
+import { publicationQuery } from "./publication-query";
+import { isTopic, type Topic } from "./topics";
+import { preferencesReady } from "./preferences";
 
-export function notifyPublication(kind: "events" | "giveaways", id: string) {
+export function notifyPublication(topic: Topic | "community", id: string) {
   after(async () => {
     try {
-      const event = kind === "events";
-      const source = event
-        ? sql`SELECT user_id,title FROM public.events WHERE id=${id} AND status='approved'`
-        : sql`SELECT user_id,title FROM public.listings WHERE id=${id} AND type='giveaway' AND NOT hidden AND status='available'`;
-      const prefix = kind + ":" + id + ":";
-      const result = await getDb().execute(sql`
-        INSERT INTO public.notifications(id,user_id,en,ar)
-        SELECT ${prefix} || u.id, u.id,
-          ${event ? "New event · " : "New giveaway · "} || p.title,
-          ${event ? "فعالية جديدة · " : "هدية جديدة · "} || p.title
-        FROM (${source}) p JOIN public."user" u ON u.id <> p.user_id
-        WHERE NOT u.suspended
-        ON CONFLICT (id) DO NOTHING RETURNING user_id`);
+      const db=getDb();
+      const kind = topic==="community" ? (await db.execute(sql`SELECT board FROM community_posts WHERE id=${id}`)).rows[0]?.board : topic;
+      if(typeof kind!=="string" || !isTopic(kind)) return;
+      const ready=await preferencesReady();
+      const statement=publicationQuery(kind,id,ready);
+      if(!statement) return;
+      const result=await db.execute(statement);
       if (result.rows.length) await sendUpdates(undefined, { kind, id, recipients: result.rows.map(r => String(r.user_id)) });
     } catch (error) {
-      console.warn("Publication notification failed", kind, id, error instanceof Error ? error.name : "unknown");
+      console.warn("Publication notification failed", topic, id, error instanceof Error ? error.name : "unknown");
     }
   });
 }

@@ -40,6 +40,7 @@ export default async function BoardList({lang,board,query}:{lang:Locale;board?:B
   const all=t("All types","كل الأنواع","Tous les types");
   return <div className={"container page-section "+s.stack}>
     <div className={s.row}><Link href={root}>{hub[lang]}</Link>
+      {(board==="businesses"||board==="services")&&<Link href={`/${lang}/map`}>{t("Community map","خريطة الجالية","Carte locale")}</Link>}
       {board?<Link href={manage}>{tabs.mine}</Link>:admin&&<Link href={"/"+lang+"/admin"}>{t("Dashboard","لوحة الإدارة","Tableau de bord")}</Link>}
     </div>
     {spec?<div className={s.row}><div><h1>{spec.name[lang]}</h1><p>{spec.summary[lang]}</p></div>

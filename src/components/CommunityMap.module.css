@@ -1,0 +1,16 @@
+.map {height:clamp(20rem,55vh,38rem);border-radius:1rem;isolation:isolate;z-index:0;width:100%}
+.map[data-picker=true] {height:17rem;cursor:crosshair}
+.picker,.results article {display:grid;gap:.5rem;min-width:0}
+.filters {display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.filters input {min-width:0;flex:1 1 15rem;font:inherit;padding:.8rem;border:1px solid var(--color-border);border-radius:1rem}
+.layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1rem}
+.layout p {font-size:.9rem;color:var(--color-text-muted);margin-block:.7rem}
+.results {overflow:auto;max-height:60vh;overflow-wrap:anywhere}
+.results article {margin-top:.6rem;background:var(--color-surface);padding:1rem;border:1px solid var(--color-border);border-radius:1rem}
+.results [data-selected=true] {border-color:var(--color-primary);background:var(--color-primary-soft)}
+.results a,.focus {font-weight:700;font-size:1.1rem;color:var(--color-primary)}
+.results small {color:#10507f;font-weight:700}
+.results [data-board=businesses] {color:#ad4028}
+.results button {color:var(--color-primary);background:none;cursor:pointer;justify-self:start;border:none;text-decoration:underline;font:inherit}
+.focus {display:block;padding:1rem;background:var(--color-primary-soft);border-radius:.75rem;margin-top:.5rem}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.map{height:40vh}.results{max-height:none}}

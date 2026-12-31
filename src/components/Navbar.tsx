@@ -66,6 +66,7 @@ export function Navbar({ locale, dict, user, unread, isAdmin }: NavbarProps) {
   const adminHref = `/${locale}/admin`;
   const adminLabel = { en: "Admin dashboard", ar: "لوحة الإدارة", fr: "Administration" }[locale];
   const links = [
+    { href: `/${locale}/search`, label: {en:"Search",ar:"بحث",fr:"Recherche"}[locale], icon: Search },
     { href: `/${locale}/giveaways`, label: dict.nav.giveaways, icon: Gift },
     { href: `/${locale}/requests`, label: dict.nav.requests, icon: Search },
     { href: `/${locale}/events`, label: dict.nav.events, icon: CalendarDays },

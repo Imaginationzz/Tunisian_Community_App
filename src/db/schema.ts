@@ -12,6 +12,11 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 
+export const appVisits = pgTable("app_visits", {
+  id: text("id").primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [index("app_visits_created_idx").on(table.createdAt)]);
+
 /* -------------------------------------------------------------------------- */
 /*  Better Auth Core Tables                                                   */
 /* -------------------------------------------------------------------------- */

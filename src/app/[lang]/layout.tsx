@@ -6,6 +6,7 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Navbar } from "@/components/Navbar";
+import { VisitTracker } from "@/components/VisitTracker";
 import { inboxFor } from "@/lib/inbox";
 import { notifications } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -72,6 +73,7 @@ export default async function LocaleLayout({
       dir={dir}
     >
       <body>
+        {!isDemo && <VisitTracker/>}
         <Navbar unread={unread}
           isAdmin={roleFor(session?.user.id) === "admin"}
           locale={lang}

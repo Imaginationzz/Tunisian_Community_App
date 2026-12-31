@@ -12,6 +12,14 @@ A bilingual (**Arabic RTL** & **English LTR**) community web app for Tunisians i
 - **My Account (`/[lang]/account`)**: Manage your giveaways, requests, and events.
 - **Preview Mode**: If `DATABASE_URL` is not configured yet, the app automatically displays sample bilingual data so you can explore the full UI right away.
 
+## Visit analytics
+
+Apply `visits-migration.sql` once per Neon branch before deploying visit tracking.
+Admin → Overview shows recorded visits since tracking began and compares rolling periods.
+Guest and member visits use a random per-visit ID and a server timestamp. Browser activity
+extends a visit until 30 minutes of inactivity. Admin routes are excluded. Counts are
+estimates because storage restrictions, blockers and automated traffic can affect them.
+
 ## Local Setup
 
 1. Install dependencies:
